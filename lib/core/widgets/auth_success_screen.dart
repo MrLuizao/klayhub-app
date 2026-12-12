@@ -99,7 +99,7 @@ class _AuthSuccessScreenState extends State<AuthSuccessScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text(
-                      'RIR',
+                      'KLAY',
                       style: TextStyle(
                         fontSize: 42,
                         fontWeight: FontWeight.w900,
@@ -119,7 +119,7 @@ class _AuthSuccessScreenState extends State<AuthSuccessScreen> {
                             Rect.fromLTWH(0, 0, bounds.width, bounds.height),
                           ),
                       child: const Text(
-                        'HUB',
+                        'CLUB',
                         style: TextStyle(
                           fontSize: 42,
                           fontWeight: FontWeight.w900,

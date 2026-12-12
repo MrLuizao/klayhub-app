@@ -106,7 +106,7 @@ class SupportAction {
     if (lower.contains('aliado') ||
         lower.contains('patrocinador') ||
         lower.contains('beneficio')) {
-      addOnce('open_allies', 'Ver Aliados');
+      addOnce('open_allies', 'Ver Patrocinadores');
     }
 
     if (lower.contains('cupón') ||

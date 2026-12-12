@@ -1,40 +1,48 @@
 {
   "project_info": {
-    "project_number": "1081337347174",
-    "project_id": "rir-hub",
-    "storage_bucket": "rir-hub.firebasestorage.app"
+    "project_number": "788972475713",
+    "project_id": "klay-hub",
+    "storage_bucket": "klay-hub.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1081337347174:android:ce047705326905239d01a7",
+        "mobilesdk_app_id": "1:788972475713:android:5754820ebfbd4667d07dc0",
         "android_client_info": {
-          "package_name": "com.rirhub.app"
+          "package_name": "com.klayclub.app"
         }
       },
       "oauth_client": [
         {
-          "client_id": "1081337347174-pcgs538lrc9121pln4tki132iius1ur6.apps.googleusercontent.com",
+          "client_id": "788972475713-3tje9jlnk7tagk2l2iol3fr8o917th1u.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.klayclub.app",
+            "certificate_hash": "2456d774fedf6884f809747e5a91c5ddd8a99f5d"
+          }
+        },
+        {
+          "client_id": "788972475713-59bpbiuhhe132ksk96u9tai0r9f0kqe3.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyDnJ4nfUvkkqQwhKAA7KMOPgqCjAGBdAoU"
+          "current_key": "AIzaSyDfPXW68oHYATvH8_pxl2diaEG0MhHOsXU"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "1081337347174-pcgs538lrc9121pln4tki132iius1ur6.apps.googleusercontent.com",
+              "client_id": "788972475713-59bpbiuhhe132ksk96u9tai0r9f0kqe3.apps.googleusercontent.com",
               "client_type": 3
             },
             {
-              "client_id": "1081337347174-o1vrrd76n6m60233mk607ojejreesgdj.apps.googleusercontent.com",
+              "client_id": "788972475713-m8ijctcjpbo3r1u0t8ftu9rc1onbptl3.apps.googleusercontent.com",
               "client_type": 2,
               "ios_info": {
-                "bundle_id": "com.luis.prototipoGym"
+                "bundle_id": "com.klayclub.app"
               }
             }
           ]

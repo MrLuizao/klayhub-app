@@ -85,7 +85,7 @@ class AlliesScreen extends ConsumerWidget {
         ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 130),
           children: [
-            Text('Aliados', style: Theme.of(context).textTheme.headlineMedium),
+            Text('Patrocinadores', style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 6),
             Text(
               'Las marcas que apoyan tu entrenamiento',

@@ -4,14 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/config/app_config.dart';
 import '../mock/mock_data.dart';
 import '../models/coupon.dart';
-import '../models/gym_class.dart';
 import '../models/promo.dart';
 import '../models/sponsor_ad.dart';
-import '../models/trainer.dart';
 
 abstract class CatalogRepository {
-  Future<List<GymClass>> fetchClasses(String branchId);
-  Future<List<Trainer>> fetchTrainers(String branchId);
   Stream<List<Promo>> watchPromotions(String? branchId);
   Stream<List<Coupon>> watchCoupons(String? branchId);
   /// Los anuncios ya no se segmentan por sede — cualquier ad activo lo
@@ -35,33 +31,6 @@ class FirestoreCatalogRepository implements CatalogRepository {
     : _db = firestore ?? FirebaseFirestore.instance;
 
   final FirebaseFirestore _db;
-
-  @override
-  Future<List<GymClass>> fetchClasses(String branchId) async {
-    /// Clases top-level con branch_ids[] + overrides por sede en
-    /// branch_times[branchId] (horario/sala locales).
-    final snapshot = await _db
-        .collection('classes')
-        .where('branch_ids', arrayContains: branchId)
-        .get();
-    final classes = snapshot.docs
-        .map((doc) => GymClass.fromMap(doc.id, doc.data(), branchId: branchId))
-        .toList();
-    classes.sort((a, b) => a.startMinutes.compareTo(b.startMinutes));
-    return classes;
-  }
-
-  @override
-  Future<List<Trainer>> fetchTrainers(String branchId) async {
-    final snapshot = await _db
-        .collection('trainers')
-        .where('branch_ids', arrayContains: branchId)
-        .where('is_on_duty', isEqualTo: true)
-        .get();
-    return snapshot.docs
-        .map((doc) => Trainer.fromMap(doc.id, doc.data()))
-        .toList();
-  }
 
   @override
   Stream<List<Promo>> watchPromotions(String? branchId) {
@@ -115,18 +84,6 @@ class FirestoreCatalogRepository implements CatalogRepository {
 }
 
 class MockCatalogRepository implements CatalogRepository {
-  @override
-  Future<List<GymClass>> fetchClasses(String branchId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    return mockClasses;
-  }
-
-  @override
-  Future<List<Trainer>> fetchTrainers(String branchId) async {
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    return mockTrainers;
-  }
-
   @override
   Stream<List<Promo>> watchPromotions(String? branchId) async* {
     yield mockPromos;

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/branch.dart';
 import '../models/coupon.dart';
-import '../models/gym_class.dart';
 import '../models/member.dart';
 import '../models/promo.dart';
 import '../models/reward.dart';
@@ -10,55 +9,22 @@ import '../models/sponsor_ad.dart';
 import '../models/store_product.dart';
 import '../models/trainer.dart';
 
+/// Sede única del club (fase A) — id `default`, igual que el
+/// `branch_id` que el B2B asigna a las canchas y bookings.
 const mockBranches = <Branch>[
   Branch(
-    id: 'select',
-    brandId: 'rir_hub',
-    name: 'VIP',
-    maxCapacity: 180,
-    currentCapacity: 96,
-    address: 'Av. Principal #500',
-    schedule: 'Lun–Vie 5:30–23:00 · Sáb 7:00–20:00',
+    id: 'default',
+    brandId: 'klay_club',
+    name: 'Sede Central',
+    maxCapacity: 120,
+    currentCapacity: 0,
+    status: 'OPEN',
+    address: 'Av. Hidalgo · Centro, Toluca',
+    openMinutes: 7 * 60,
+    closeMinutes: 23 * 60,
     lat: 19.2926,
     lng: -99.6572,
-    imageUrl: 'https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&h=500&fit=crop&auto=format',
-  ),
-  Branch(
-    id: 'xpress',
-    brandId: 'rir_hub',
-    name: 'Fast',
-    maxCapacity: 90,
-    currentCapacity: 31,
-    address: 'Blvd. Express #412',
-    schedule: 'Lun–Vie 6:00–22:00 · Sáb 8:00–14:00',
-    lat: 19.2548,
-    lng: -99.6057,
-    imageUrl: 'https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=800&h=500&fit=crop&auto=format',
-  ),
-  Branch(
-    id: 'centro',
-    brandId: 'rir_hub',
-    name: 'Centro',
-    maxCapacity: 140,
-    currentCapacity: 122,
-    address: 'Av. Central #129',
-    schedule: 'Lun–Vie 6:00–22:30 · Sáb 8:00–18:00',
-    lat: 19.2855,
-    lng: -99.6549,
-    imageUrl: 'https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=800&h=500&fit=crop&auto=format',
-  ),
-  Branch(
-    id: 'carranza',
-    brandId: 'rir_hub',
-    name: 'Norte',
-    maxCapacity: 120,
-    currentCapacity: 41,
-    status: 'CLOSED',
-    address: 'Av. Norte #1235',
-    schedule: 'Lun–Vie 6:00–21:00',
-    lat: 19.2810,
-    lng: -99.6603,
-    imageUrl: 'https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&h=500&fit=crop&auto=format',
+    imageUrl: 'https://images.unsplash.com/photo-1554068865-24cecd4e34b8?w=800&h=500&fit=crop&auto=format',
   ),
 ];
 
@@ -73,87 +39,6 @@ const mockMember = Member(
   weeklyGoal: 4,
   points: 60,
 );
-
-final mockClasses = <GymClass>[
-  GymClass(
-    id: 'c1',
-    branchId: 'select',
-    name: 'Spinning Extreme',
-    coach: 'Marcos Villalba',
-    coachId: 't1',
-    room: 'Sala Cycle 1',
-    startMinutes: 6 * 60,
-    endMinutes: 7 * 60,
-    capacity: 24,
-    booked: 19,
-    category: 'spinning',
-  ),
-  GymClass(
-    id: 'c2',
-    branchId: 'select',
-    name: 'Yoga Flow',
-    coach: 'Lucía Ortega',
-    coachId: 't2',
-    room: 'Sala Mind',
-    startMinutes: 7 * 60 + 30,
-    endMinutes: 8 * 60 + 30,
-    capacity: 18,
-    booked: 9,
-    category: 'yoga',
-  ),
-  GymClass(
-    id: 'c3',
-    branchId: 'select',
-    name: 'Funcional HIIT',
-    coach: 'Diego Salas',
-    coachId: 't3',
-    room: 'Sala Cross',
-    startMinutes: 12 * 60 + 15,
-    endMinutes: 13 * 60 + 15,
-    capacity: 20,
-    booked: 17,
-    category: 'crossfit',
-  ),
-  GymClass(
-    id: 'c4',
-    branchId: 'select',
-    name: 'Body Pump',
-    coach: 'Carla Mendoza',
-    coachId: 't4',
-    room: 'Sala Power',
-    startMinutes: 18 * 60,
-    endMinutes: 19 * 60,
-    capacity: 26,
-    booked: 26,
-    category: 'fuerza',
-  ),
-  GymClass(
-    id: 'c5',
-    branchId: 'select',
-    name: 'Zumba Party',
-    coach: 'Roxana Medina',
-    coachId: '',
-    room: 'Sala Ritmo',
-    startMinutes: 19 * 60 + 30,
-    endMinutes: 20 * 60 + 30,
-    capacity: 30,
-    booked: 22,
-    category: 'zumba',
-  ),
-  GymClass(
-    id: 'c6',
-    branchId: 'select',
-    name: 'Box Training',
-    coach: 'Iván Paredes',
-    coachId: 't5',
-    room: 'Ring Central',
-    startMinutes: 20 * 60,
-    endMinutes: 21 * 60,
-    capacity: 16,
-    booked: 11,
-    category: 'boxeo',
-  ),
-];
 
 final mockTrainers = <Trainer>[
   Trainer(
@@ -383,7 +268,7 @@ final mockProducts = <StoreProduct>[
 final mockCoupons = <Coupon>[
   Coupon(
     id: 'c1',
-    brandId: 'rir_hub',
+    brandId: 'klay_club',
     title: 'Proteína X-Treme -25%',
     description: 'En suplementos de recepción · 2kg',
     badge: '-25%',
@@ -393,7 +278,7 @@ final mockCoupons = <Coupon>[
   ),
   Coupon(
     id: 'c2',
-    brandId: 'rir_hub',
+    brandId: 'klay_club',
     title: 'Invita a un amigo',
     description: 'Clase grupal gratis para un acompañante',
     badge: '1 FREE',
@@ -403,7 +288,7 @@ final mockCoupons = <Coupon>[
   ),
   Coupon(
     id: 'c3',
-    brandId: 'rir_hub',
+    brandId: 'klay_club',
     title: 'Bebidas 2x1',
     description: 'Bebidas de recepción después de las 18:00',
     badge: '2x1',
@@ -413,8 +298,8 @@ final mockCoupons = <Coupon>[
   ),
   Coupon(
     id: 'c4',
-    brandId: 'rir_hub',
-    title: 'Merch RIR-HUB -15%',
+    brandId: 'klay_club',
+    title: 'Merch KLAY CLUB -15%',
     description: 'Camisetas, guantes y accesorios',
     badge: '-15%',
     code: 'CF-MERCH15',
@@ -482,7 +367,7 @@ final mockNotices = <(IconData, String, String, String)>[
   ),
   (
     Icons.local_fire_department_rounded,
-    'Reto RIR-HUB 30 días',
+    'Reto KLAY CLUB 30 días',
     'Suma 12 entrenamientos y gana merchandising exclusivo.',
     'Ayer',
   ),

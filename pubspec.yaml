@@ -1,5 +1,5 @@
-name: rirhub_app
-description: "A new Flutter project."
+name: klay_club
+description: "KLAY Club — app del cliente (template multi-tenant para clubes deportivos)."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -77,10 +77,10 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
-  # Avatares prediseñados de coaches (SVG flat — generados por
-  # scripts/generate-coach-avatars.mjs en el repo B2B).
+  # Avatares prediseñados de instructores (SVG flat — generados por
+  # scripts/generate-instructor-avatars.mjs en el repo B2B).
   assets:
-    - assets/avatars/coaches/
+    - assets/avatars/instructors/
     - assets/legal/
 
   # An image asset can refer to one or more resolution-specific "variants", see

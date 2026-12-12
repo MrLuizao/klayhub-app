@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 
 import 'brand.dart';
 
-const rirHub = BrandConfig(
-  id: 'rir_hub',
-  appName: 'RIRHUB',
-  tagline: 'Entrena sin límites',
+const klayClub = BrandConfig(
+  id: 'klay_club',
+  appName: 'KLAY CLUB',
+  tagline: 'Reserva tu cancha',
   background: Color(0xFF050505),
   surface: Color(0xFF111411),
   cardBorder: Color(0xFF232823),
@@ -28,4 +28,4 @@ const novaFit = BrandConfig(
   textSecondary: Color(0xFF8CA3B5),
 );
 
-const availableBrands = <BrandConfig>[rirHub, novaFit];
+const availableBrands = <BrandConfig>[klayClub, novaFit];

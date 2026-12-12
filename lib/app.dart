@@ -10,18 +10,15 @@ import 'core/config/app_config.dart';
 import 'core/firebase/auth_provider.dart';
 import 'core/theme/app_theme.dart';
 import 'core/utils/haptics.dart';
-import 'data/models/branch.dart';
 import 'data/models/sponsor_ad.dart';
 import 'data/models/trainer.dart';
 import 'data/repositories/gym_repositories.dart';
 import 'features/auth/claim_member_screen.dart';
 import 'features/auth/login_screen.dart';
-import 'features/branch_detail/branch_detail_screen.dart';
 import 'features/onboarding/onboarding_screen.dart';
-import 'features/payments/checkout_screen.dart';
 import 'features/shell/main_shell.dart';
 import 'features/sponsor_detail/sponsor_detail_screen.dart';
-import 'features/trainers/trainer_profile_screen.dart';
+import 'features/instructors/trainer_profile_screen.dart';
 
 class MembersApp extends StatelessWidget {
   const MembersApp({super.key});
@@ -29,9 +26,9 @@ class MembersApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'RIRHUB',
+      title: 'KLAY CLUB',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.fromBrand(rirHub),
+      theme: AppTheme.fromBrand(klayClub),
       home: const RootGate(),
       onGenerateRoute: (settings) {
         final routeBuilder = _routes[settings.name];
@@ -63,12 +60,8 @@ class MembersApp extends StatelessWidget {
   }
 
   static Map<String, Widget Function(Object? arguments)> get _routes => {
-    BranchDetailScreen.routeName: (arguments) =>
-        BranchDetailScreen(branch: arguments! as Branch),
     TrainerProfileScreen.routeName: (arguments) =>
         TrainerProfileScreen(trainer: arguments! as Trainer),
-    MembershipCheckoutScreen.routeName: (arguments) =>
-        const MembershipCheckoutScreen(),
     SponsorDetailScreen.routeName: (arguments) =>
         SponsorDetailScreen(ad: arguments! as SponsorAd),
   };
@@ -139,7 +132,7 @@ class _RootGateState extends State<RootGate> {
 }
 
 /// Splash reveal al iniciar la app: centrado absoluto con el wordmark
-/// RIRHUB y los tonos/gradiente oficiales del landing (#6d5df1 -> #8b5cf6 -> #ec4899).
+/// KLAY CLUB y los tonos/gradiente oficiales del branding (#6d5df1 -> #8b5cf6 -> #ec4899).
 class _LuxurySplashView extends StatelessWidget {
   const _LuxurySplashView({super.key});
 
@@ -182,7 +175,7 @@ class _LuxurySplashView extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 const Text(
-                  'RIR',
+                  'KLAY',
                   style: TextStyle(
                     fontSize: 42,
                     fontWeight: FontWeight.w900,
@@ -201,7 +194,7 @@ class _LuxurySplashView extends StatelessWidget {
                     Rect.fromLTWH(0, 0, bounds.width, bounds.height),
                   ),
                   child: const Text(
-                    'HUB',
+                    'CLUB',
                     style: TextStyle(
                       fontSize: 42,
                       fontWeight: FontWeight.w900,

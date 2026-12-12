@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../core/branding/brand.dart';
+import '../../core/config/app_config.dart';
 import '../../core/firebase/auth_provider.dart';
 import '../../core/firebase/google_sign_in_button_stub.dart'
     if (dart.library.js_interop) '../../core/firebase/google_sign_in_button_web.dart';
@@ -168,7 +169,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Text(
-                                'RIR',
+                                'KLAY',
                                 style: TextStyle(
                                   fontSize: 40,
                                   fontWeight: FontWeight.w900,
@@ -193,7 +194,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       ),
                                     ),
                                 child: const Text(
-                                  'HUB',
+                                  'CLUB',
                                   style: TextStyle(
                                     fontSize: 40,
                                     fontWeight: FontWeight.w900,
@@ -247,8 +248,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                     /// Un botón por plataforma: web exige el oficial de
                     /// Google (FedCM); iOS → Apple; Android → Google.
-                    if (kIsWeb)
+                    if (kIsWeb && AppConfig.googleWebClientId.isNotEmpty)
                       Center(child: googleSignInWebButton())
+                    else if (kIsWeb)
+                      Text(
+                        'El inicio con Google estará disponible cuando se configure OAuth en Firebase.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: brand.textSecondary),
+                      )
                     else if (Platform.isIOS)
                       _SocialButton(
                             label: 'Continuar con Apple',

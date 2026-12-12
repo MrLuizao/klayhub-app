@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.rirhub.app"
+    namespace = "com.klayclub.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -26,7 +26,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.rirhub.app"
+        applicationId = "com.klayclub.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // Firebase (Firestore/Auth/FCM) requiere minSdk 23.

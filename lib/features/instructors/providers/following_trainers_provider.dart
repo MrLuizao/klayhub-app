@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../data/mock/mock_data.dart';
 import '../../../data/models/trainer.dart';
+import 'instructors_provider.dart';
 
 class FollowingTrainersNotifier extends Notifier<Set<String>> {
   static const _key = 'following_trainers';
@@ -33,7 +33,12 @@ final followingTrainersProvider =
       FollowingTrainersNotifier.new,
     );
 
-final followedTrainersProvider = Provider<List<Trainer>>((ref) {
+/// Instructores que el socio sigue — resueltos contra el catálogo real
+/// (`instructorsProvider`), no contra mocks.
+final followedTrainersProvider = Provider<AsyncValue<List<Trainer>>>((ref) {
   final ids = ref.watch(followingTrainersProvider);
-  return mockTrainers.where((trainer) => ids.contains(trainer.id)).toList();
+  return ref.watch(instructorsProvider).whenData(
+    (instructors) =>
+        instructors.where((t) => ids.contains(t.id)).toList(),
+  );
 });

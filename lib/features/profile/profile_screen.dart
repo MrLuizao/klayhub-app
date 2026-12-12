@@ -11,24 +11,21 @@ import '../../core/widgets/badge_chip.dart';
 import '../../core/widgets/destructive_confirm_dialog.dart';
 import '../../core/widgets/member_avatar.dart';
 import '../../core/widgets/pressable_scale.dart';
-import '../../core/widgets/primary_button.dart';
 import '../../data/repositories/gym_repositories.dart';
+import '../court_reservations/providers/court_providers.dart';
 import '../legal/legal_screen.dart';
-import '../payments/checkout_screen.dart';
-import '../payments/providers/membership_provider.dart';
+import '../promotions/promotions_screen.dart';
+import '../rewards/rewards_screen.dart';
 import '../support/support_chat_screen.dart';
 import 'settings_screen.dart';
 import 'widgets/avatar_picker_sheet.dart';
 
+/// Perfil del cliente — tab del bottom nav (`embedded: true`, sin
+/// AppBar/back) o pantalla empujada (`embedded: false`).
 class ProfileScreen extends ConsumerWidget {
-  const ProfileScreen({super.key});
+  const ProfileScreen({super.key, this.embedded = false});
 
-  String _formatDate(DateTime? date) {
-    if (date == null) return '—';
-    return '${date.day.toString().padLeft(2, '0')}/'
-        '${date.month.toString().padLeft(2, '0')}/'
-        '${date.year}';
-  }
+  final bool embedded;
 
   Future<void> _confirmSignOut(BuildContext context, WidgetRef ref) async {
     AppHaptics.medium();
@@ -52,21 +49,31 @@ class ProfileScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final brand = context.brand;
     final member = ref.watch(memberProvider).value;
-    final membership = ref.watch(membershipProvider);
+    final bookings = ref.watch(myCourtBookingsProvider).value ?? const [];
+    final upcoming = bookings
+        .where((b) => b.isConfirmed || b.isPendingPayment)
+        .length;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Mi perfil'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-      ),
+      appBar: embedded
+          ? null
+          : AppBar(
+              title: const Text('Mi perfil'),
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back_rounded),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
       body: Stack(
         children: [
           const AmbientTopGlow(),
           ListView(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              embedded ? 20 : 8,
+              20,
+              embedded ? 130 : 40,
+            ),
             children: [
               Center(
                 child: Column(
@@ -138,12 +145,12 @@ class ProfileScreen extends ConsumerWidget {
               ],
               const SizedBox(height: 14),
               Text(
-                member?.name ?? 'Socio',
+                member?.name ?? 'Cliente',
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
               const SizedBox(height: 4),
               Text(
-                'SOCIO Nº ${member?.memberNumber ?? '—'}',
+                'CLIENTE Nº ${member?.memberNumber ?? '—'}',
                 style: Theme.of(
                   context,
                 ).textTheme.labelMedium?.copyWith(letterSpacing: 1.4),
@@ -153,7 +160,9 @@ class ProfileScreen extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   BadgeChip(
-                    label: planNameFor(member?.planId ?? ''),
+                    label: upcoming == 1
+                        ? '1 RESERVA ACTIVA'
+                        : '$upcoming RESERVAS ACTIVAS',
                     color: brand.accent,
                   ),
                 ],
@@ -162,50 +171,32 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 26),
-        Text('Mi membresía', style: Theme.of(context).textTheme.titleLarge),
-        const SizedBox(height: 12),
-        AppCard(
-          padding: EdgeInsets.zero,
-          child: Column(
-            children: [
-              _InfoRow(
-                icon: Icons.card_membership_rounded,
-                label: 'Plan',
-                value: planNameFor(membership.planId),
-              ),
-              Divider(height: 1, indent: 56, color: brand.cardBorder),
-              _InfoRow(
-                icon: Icons.event_available_rounded,
-                label: 'Vence',
-                value: _formatDate(membership.expiresAt),
-              ),
-              Divider(height: 1, indent: 56, color: brand.cardBorder),
-              _InfoRow(
-                icon: Icons.verified_rounded,
-                label: 'Estado',
-                value: membership.isActive ? 'ACTIVA' : 'VENCIDA',
-                valueColor: membership.isActive
-                    ? brand.occupancyLow
-                    : brand.occupancyHigh,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        PrimaryButton(
-          label: 'RENOVAR MEMBRESÍA',
-          icon: Icons.credit_card_rounded,
-          onTap: () => Navigator.of(
-            context,
-          ).pushNamed(MembershipCheckoutScreen.routeName),
-        ),
-        const SizedBox(height: 24),
         Text('Cuenta', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         AppCard(
           padding: EdgeInsets.zero,
           child: Column(
             children: [
+              _ActionRow(
+                icon: Icons.local_activity_outlined,
+                label: 'Promociones',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const PromotionsScreen(),
+                  ),
+                ),
+              ),
+              Divider(height: 1, indent: 56, color: brand.cardBorder),
+              _ActionRow(
+                icon: Icons.emoji_events_outlined,
+                label: 'Recompensas',
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const RewardsScreen(),
+                  ),
+                ),
+              ),
+              Divider(height: 1, indent: 56, color: brand.cardBorder),
               _ActionRow(
                 icon: Icons.chat_bubble_outline_rounded,
                 label: 'Ayuda y soporte',
@@ -246,61 +237,6 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
             ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-    this.valueColor,
-  });
-
-  final IconData icon;
-  final String label;
-  final String value;
-  final Color? valueColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final brand = context.brand;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: brand.background,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: brand.cardBorder),
-            ),
-            child: Icon(icon, size: 16, color: brand.accent),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: brand.textSecondary,
-              ),
-            ),
-          ),
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w900,
-              color: valueColor ?? brand.textPrimary,
-            ),
           ),
         ],
       ),

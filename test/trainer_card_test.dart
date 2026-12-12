@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:rirhub_app/app.dart';
-import 'package:rirhub_app/data/mock/mock_data.dart';
-import 'package:rirhub_app/data/models/branch.dart';
-import 'package:rirhub_app/data/repositories/gym_repositories.dart';
+import 'package:klay_club/app.dart';
+import 'package:klay_club/data/mock/mock_data.dart';
+import 'package:klay_club/data/models/branch.dart';
+import 'package:klay_club/data/repositories/gym_repositories.dart';
 
 class _StaticBranchRepository implements BranchRepository {
   @override

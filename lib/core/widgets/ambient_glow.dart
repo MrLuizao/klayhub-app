@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../branding/brand.dart';
 
-/// Destello ambiental inmersivo en degradado con los colores oficiales de RIRHUB
+/// Destello ambiental inmersivo en degradado con los colores oficiales de KLAY CLUB
 /// (#6D5DF1 índigo -> #8B5CF6 violeta -> #EC4899 rosa).
 class AmbientTopGlow extends StatelessWidget {
   const AmbientTopGlow({

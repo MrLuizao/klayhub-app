@@ -4,13 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../core/branding/brand.dart';
+import '../../../core/utils/haptics.dart';
 import '../../../core/widgets/app_card.dart';
-import '../../../core/widgets/primary_button.dart';
+import '../../../core/widgets/pressable_scale.dart';
 import '../../../data/models/branch.dart';
+import '../../../data/models/court.dart';
 import '../../../data/repositories/gym_repositories.dart';
-import '../../payments/checkout_screen.dart';
-import '../../payments/providers/membership_provider.dart';
-import 'vip_member_card.dart';
+import '../../court_reservations/providers/court_providers.dart';
 
 class CheckInSheet extends ConsumerWidget {
   const CheckInSheet({super.key, this.branch});
@@ -19,7 +19,7 @@ class CheckInSheet extends ConsumerWidget {
 
   static Future<void> show(BuildContext context, {Branch? branch}) {
     final brand = context.brand;
-    HapticFeedback.mediumImpact();
+    AppHaptics.medium();
     return showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -36,97 +36,34 @@ class CheckInSheet extends ConsumerWidget {
     final brand = context.brand;
     final memberAsync = ref.watch(memberProvider);
     final member = memberAsync.value;
-    final membership = ref.watch(membershipProvider);
-    final memberBranch = member?.branchId;
-    final isOutOfScope = branch != null &&
-        !membership.allBranches &&
-        memberBranch != null &&
-        branch!.id != memberBranch;
-
-    if (isOutOfScope) {
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 36,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: brand.cardBorder,
-                  borderRadius: BorderRadius.circular(99),
-                ),
-              ),
-              const SizedBox(height: 24),
-              Container(
-                width: 68,
-                height: 68,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: BrandConfig.logoViolet.withValues(alpha: 0.16),
-                  border: Border.all(
-                    color: BrandConfig.logoViolet.withValues(alpha: 0.4),
-                  ),
-                ),
-                child: Center(
-                  child: ShaderMask(
-                    shaderCallback: (b) => const LinearGradient(
-                      colors: BrandConfig.logoGradientColors,
-                    ).createShader(b),
-                    child: const Icon(
-                      Icons.lock_rounded,
-                      size: 32,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Text(
-                'Sede No Incluida',
-                style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w900,
-                    ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Tu plan ${planNameFor(member?.planId ?? '')} solo permite check-in en tu sede de registro. Para ingresar a ${branch!.name}, actualiza a un plan multisede.',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: brand.textSecondary,
-                    ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: PrimaryButton(
-                  label: 'MEJORAR MI PLAN',
-                  icon: Icons.stars_rounded,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    Navigator.of(context).pushNamed(
-                      MembershipCheckoutScreen.routeName,
-                    );
-                  },
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  'Cerrar',
-                  style: TextStyle(
-                    color: brand.textSecondary,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    final bookings = ref.watch(myCourtBookingsProvider).value ?? const [];
+    final now = CourtBooking.cdmxNow();
+    final today = CourtBooking.dateKey(now);
+    final hasAccess =
+        branch != null &&
+        bookings.any((booking) {
+          if (!booking.isConfirmed ||
+              booking.branchId != branch!.id ||
+              booking.slotDate != today) {
+            return false;
+          }
+          final parts = booking.slotTime.split(':');
+          if (parts.length != 2) return false;
+          final hour = int.tryParse(parts[0]);
+          final minute = int.tryParse(parts[1]);
+          if (hour == null || minute == null) return false;
+          final start = DateTime.utc(
+            now.year,
+            now.month,
+            now.day,
+            hour,
+            minute,
+          );
+          return now.isAfter(start.subtract(const Duration(hours: 1))) &&
+              now.isBefore(
+                start.add(Duration(minutes: booking.durationMinutes)),
+              );
+        });
 
     return SafeArea(
       child: SingleChildScrollView(
@@ -146,7 +83,7 @@ class CheckInSheet extends ConsumerWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Pase de Acceso',
+                'Pase de acceso',
                 style: Theme.of(context).textTheme.headlineMedium,
               ),
             ),
@@ -154,11 +91,11 @@ class CheckInSheet extends ConsumerWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: Text(
-                'Dicta tu número de socio en recepción para registrar tu ingreso',
+                'Muestra el QR de tu reserva confirmada en recepción',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
             ),
-            if (!membership.allBranches && memberBranch != null) ...[
+            if (branch != null) ...[
               const SizedBox(height: 10),
               Align(
                 alignment: Alignment.centerLeft,
@@ -182,7 +119,7 @@ class CheckInSheet extends ConsumerWidget {
                       ),
                       const SizedBox(width: 5),
                       Text(
-                        'Pase válido exclusivamente en tu sede de registro',
+                        'Acceso a ${branch!.name} · desde 1 h antes de tu reserva',
                         style: TextStyle(
                           fontSize: 10.5,
                           fontWeight: FontWeight.w700,
@@ -195,9 +132,16 @@ class CheckInSheet extends ConsumerWidget {
               ),
             ],
             const SizedBox(height: 18),
-            VipMemberCard(member: memberAsync.value),
-            const SizedBox(height: 18),
-            _MemberNumberCard(number: memberAsync.value?.memberNumber),
+            if (hasAccess && member != null && member.memberNumber.isNotEmpty)
+              _MemberNumberCard(number: member.memberNumber)
+            else
+              AppCard(
+                child: Text(
+                  'Necesitas una reserva confirmada vigente en esta sede para ingresar. '
+                  'El pase estará disponible una hora antes del horario reservado.',
+                  style: TextStyle(color: brand.textSecondary),
+                ),
+              ),
           ],
         ),
       ),
@@ -259,10 +203,11 @@ class _MemberNumberCard extends StatelessWidget {
               ),
             ),
           const SizedBox(height: 18),
-          GestureDetector(
+          PressableScale(
             onTap: number == null
                 ? null
                 : () {
+                    AppHaptics.selection();
                     Clipboard.setData(ClipboardData(text: number!));
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(

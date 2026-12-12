@@ -1,4 +1,4 @@
-/// Firestore: `/branches/{branchId}/trainers/{trainerId}`
+/// Firestore: `/trainers/{trainerId}`
 class Trainer {
   const Trainer({
     required this.id,
@@ -17,7 +17,7 @@ class Trainer {
   final String specialty;
   final String? photoUrl;
 
-  /// Avatar prediseñado (`assets/avatars/coaches/{id}.svg`) — elegido
+  /// Avatar prediseñado (`assets/avatars/instructors/{id}.svg`) — elegido
   /// al crear el coach en el B2B. Reemplaza a photoUrl.
   final String? avatar;
   final String shift;

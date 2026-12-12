@@ -163,7 +163,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Text(
-                                'RIR',
+                                'KLAY',
                                 style: TextStyle(
                                   fontSize: 40,
                                   fontWeight: FontWeight.w900,
@@ -188,7 +188,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                                       ),
                                     ),
                                 child: const Text(
-                                  'HUB',
+                                  'CLUB',
                                   style: TextStyle(
                                     fontSize: 40,
                                     fontWeight: FontWeight.w900,
@@ -225,7 +225,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                       .slideY(begin: 0.2, end: 0, curve: Curves.easeOutCubic),
                   const SizedBox(height: 8),
                   Text(
-                    'Únete a RIRHUB y entrena sin límites',
+                    'Únete a KLAY CLUB y entrena sin límites',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
@@ -328,7 +328,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                     ).animate(delay: 580.ms).fadeIn(duration: 320.ms),
                   const SizedBox(height: 8),
                   Text(
-                    'Al continuar aceptas los Términos y Condiciones\ny la Política de Privacidad de RIRHUB.',
+                    'Al continuar aceptas los Términos y Condiciones\ny la Política de Privacidad de KLAY CLUB.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 10,

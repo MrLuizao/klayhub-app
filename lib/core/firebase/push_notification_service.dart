@@ -31,6 +31,12 @@ class PushNotificationService {
       StreamController<void>.broadcast();
   static Stream<void> get rewardsRequests => _rewardsRequests.stream;
 
+  /// Tap en push con `target == 'promos'` — Promociones ya no es tab;
+  /// MainShell la abre como pantalla encima del shell.
+  static final StreamController<void> _promosRequests =
+      StreamController<void>.broadcast();
+  static Stream<void> get promosRequests => _promosRequests.stream;
+
   /// Notificación que abrió la app desde cold start — MainShell lo consume
   /// una sola vez tras el primer frame.
   static int? _initialTab;
@@ -54,6 +60,13 @@ class PushNotificationService {
     return flag;
   }
 
+  static bool _initialPromos = false;
+  static bool takeInitialPromos() {
+    final flag = _initialPromos;
+    _initialPromos = false;
+    return flag;
+  }
+
   /// Enruta el tap: soporte abre el chat, lealtad abre Recompensas; el
   /// resto cae al mapping por target/kind.
   static void _route(Map<String, dynamic> data) {
@@ -63,6 +76,10 @@ class PushNotificationService {
     }
     if (data['type'] == 'loyalty') {
       _rewardsRequests.add(null);
+      return;
+    }
+    if (data['target'] == 'promos') {
+      _promosRequests.add(null);
       return;
     }
     _tabRequests.add(_tabFor(data));
@@ -80,16 +97,20 @@ class PushNotificationService {
   );
 
   /// Tab destino: el push puede traer `target` explícito; si no (o 'auto')
-  /// cae al mapping por kind — SPONSOR → Aliados, BRAND → Promos.
+  /// cae al mapping por kind — SPONSOR → Patrocinadores, BRAND → Reservar.
+  /// Tabs: 0 Inicio · 1 Reservar · 2 Instructores · 3 Patrocinadores.
   static int _tabFor(Map<String, dynamic> data) {
     const targets = {
       'home': 0,
       'explore': 1,
-      'allies': 2,
-      'promos': 3,
-      'rewards': 4,
+      'book': 1,
+      'reserve': 1,
+      'instructors': 2,
+      'trainers': 2,
+      'allies': 3,
+      'sponsors': 3,
     };
-    return targets[data['target']] ?? (data['kind'] == 'SPONSOR' ? 2 : 3);
+    return targets[data['target']] ?? (data['kind'] == 'SPONSOR' ? 3 : 1);
   }
 
   static Future<void> initialize() async {
@@ -190,6 +211,8 @@ class PushNotificationService {
         _initialSupport = true;
       } else if (initial.data['type'] == 'loyalty') {
         _initialRewards = true;
+      } else if (initial.data['target'] == 'promos') {
+        _initialPromos = true;
       } else {
         _initialTab = _tabFor(initial.data);
       }

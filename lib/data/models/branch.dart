@@ -10,6 +10,8 @@ class Branch {
     this.imageUrl,
     this.address,
     this.schedule,
+    this.openMinutes = 0,
+    this.closeMinutes = 0,
     this.lat,
     this.lng,
   });
@@ -23,6 +25,11 @@ class Branch {
   final String? imageUrl;
   final String? address;
   final String? schedule;
+
+  /// Minutos desde medianoche — horario de la sede (B2B `open_minutes`/
+  /// `close_minutes`). 0 = no configurado.
+  final int openMinutes;
+  final int closeMinutes;
   final double? lat;
   final double? lng;
 
@@ -30,6 +37,16 @@ class Branch {
   bool get hasLocation => lat != null && lng != null;
   double get occupancy =>
       maxCapacity <= 0 ? 0 : (currentCapacity / maxCapacity).clamp(0.0, 1.0);
+
+  /// "07:00 – 23:00" desde open/close minutes; cae a `schedule` legacy.
+  String get hoursLabel {
+    if (openMinutes > 0 && closeMinutes > openMinutes) {
+      String fmt(int m) =>
+          '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+      return '${fmt(openMinutes)} – ${fmt(closeMinutes)}';
+    }
+    return schedule ?? '';
+  }
 
   factory Branch.fromMap(String id, Map<String, dynamic> map) => Branch(
     id: id,
@@ -41,6 +58,8 @@ class Branch {
     imageUrl: map['image_url'] as String?,
     address: map['address'] as String?,
     schedule: map['schedule'] as String?,
+    openMinutes: (map['open_minutes'] as num?)?.toInt() ?? 0,
+    closeMinutes: (map['close_minutes'] as num?)?.toInt() ?? 0,
     lat: (map['lat'] as num?)?.toDouble(),
     lng: (map['lng'] as num?)?.toDouble(),
   );
@@ -54,6 +73,8 @@ class Branch {
     'image_url': imageUrl,
     'address': address,
     'schedule': schedule,
+    'open_minutes': openMinutes,
+    'close_minutes': closeMinutes,
     'lat': lat,
     'lng': lng,
   };
@@ -68,6 +89,8 @@ class Branch {
     imageUrl: imageUrl,
     address: address,
     schedule: schedule,
+    openMinutes: openMinutes,
+    closeMinutes: closeMinutes,
     lat: lat,
     lng: lng,
   );

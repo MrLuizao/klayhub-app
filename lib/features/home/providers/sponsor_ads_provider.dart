@@ -27,7 +27,7 @@ final carouselAdsProvider = Provider<List<SponsorAd>>((ref) {
   return carousel.take(kCarouselSlots).toList();
 });
 
-/// El directorio de Aliados: primero los del carrusel (fijados al
+/// El directorio de Patrocinadores: primero los del carrusel (fijados al
 /// tope — es lo que pagaron), después TODOS los demás en orden
 /// aleatorio para que no haya favoritismo — incluye los anuncios de
 /// carrusel que están en fila esperando espacio.

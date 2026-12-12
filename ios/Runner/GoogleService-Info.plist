@@ -3,23 +3,23 @@
 <plist version="1.0">
 <dict>
 	<key>CLIENT_ID</key>
-	<string>1081337347174-ruaeevqh2vdm7m1hn149a4pcfcoipq4n.apps.googleusercontent.com</string>
+	<string>788972475713-m8ijctcjpbo3r1u0t8ftu9rc1onbptl3.apps.googleusercontent.com</string>
 	<key>REVERSED_CLIENT_ID</key>
-	<string>com.googleusercontent.apps.1081337347174-ruaeevqh2vdm7m1hn149a4pcfcoipq4n</string>
+	<string>com.googleusercontent.apps.788972475713-m8ijctcjpbo3r1u0t8ftu9rc1onbptl3</string>
 	<key>ANDROID_CLIENT_ID</key>
-	<string>1081337347174-amukb7jv0ti7nmhpajgm5f0f91h8f49b.apps.googleusercontent.com</string>
+	<string>788972475713-3tje9jlnk7tagk2l2iol3fr8o917th1u.apps.googleusercontent.com</string>
 	<key>API_KEY</key>
-	<string>AIzaSyChA9pVf1ppamA7pqV_e86QDKNCmSESZ2o</string>
+	<string>AIzaSyBgvNCO4Q5DYVgyTJaZUQkP6el8AV11AbQ</string>
 	<key>GCM_SENDER_ID</key>
-	<string>1081337347174</string>
+	<string>788972475713</string>
 	<key>PLIST_VERSION</key>
 	<string>1</string>
 	<key>BUNDLE_ID</key>
-	<string>com.rirhub.app</string>
+	<string>com.klayclub.app</string>
 	<key>PROJECT_ID</key>
-	<string>rir-hub</string>
+	<string>klay-hub</string>
 	<key>STORAGE_BUCKET</key>
-	<string>rir-hub.firebasestorage.app</string>
+	<string>klay-hub.firebasestorage.app</string>
 	<key>IS_ADS_ENABLED</key>
 	<false></false>
 	<key>IS_ANALYTICS_ENABLED</key>
@@ -31,6 +31,6 @@
 	<key>IS_SIGNIN_ENABLED</key>
 	<true></true>
 	<key>GOOGLE_APP_ID</key>
-	<string>1:1081337347174:ios:6b4e298e8b3374349d01a7</string>
+	<string>1:788972475713:ios:9de8e7dcf26b9c2dd07dc0</string>
 </dict>
 </plist>

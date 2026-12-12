@@ -140,7 +140,7 @@ class BranchPlanRestrictedSheet extends StatelessWidget {
                   ],
                   const TextSpan(
                     text:
-                        '.\n\nPara entrenar, hacer check-in y marcar como favoritas todas las sedes de RIRHUB como ',
+                        '.\n\nPara entrenar, hacer check-in y marcar como favoritas todas las sedes de KLAY CLUB como ',
                   ),
                   TextSpan(
                     text: branch.name,

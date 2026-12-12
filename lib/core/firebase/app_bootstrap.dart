@@ -39,7 +39,7 @@ class AppBootstrap {
               : const AppleDeviceCheckProvider(),
         );
       }
-      if (kIsWeb) {
+      if (kIsWeb && AppConfig.googleWebClientId.isNotEmpty) {
         /// En web el sign-in de Google va por el botón oficial GIS
         /// (FedCM): popup/redirect pierden la sesión por las políticas
         /// de storage de terceros de Chrome. Los eventos del botón se

@@ -9,12 +9,11 @@ import '../../core/firebase/api_client.dart';
 import '../../core/utils/haptics.dart';
 import '../../core/widgets/ambient_glow.dart';
 import '../../core/widgets/pressable_scale.dart';
-import '../../data/models/branch.dart';
-import '../branch_detail/branch_detail_screen.dart';
-import '../branch_detail/providers/reservation_provider.dart';
-import '../checkin/widgets/checkin_sheet.dart';
-import '../home/providers/branch_providers.dart';
-import '../payments/checkout_screen.dart';
+import '../../data/models/court.dart';
+import '../court_reservations/court_schedule_screen.dart';
+import '../court_reservations/providers/court_providers.dart';
+import '../promotions/promotions_screen.dart';
+import '../rewards/rewards_screen.dart';
 import '../shell/bottom_nav_provider.dart';
 import 'support_actions.dart';
 
@@ -48,9 +47,9 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
   StreamSubscription? _convSub;
 
   static const _defaultPrompts = [
-    '¿Cuándo vence mi membresía?',
+    '¿Cómo reservo una cancha?',
     '¿Cuál es el mejor horario hoy?',
-    '¿Cómo reservo una clase?',
+    '¿Puedo cancelar mi reserva?',
     'Ver mis puntos y premios',
   ];
 
@@ -208,92 +207,94 @@ class _SupportChatScreenState extends ConsumerState<SupportChatScreen> {
 
     switch (action.type) {
       case 'open_qr':
-        await CheckInSheet.show(context);
+        // Check-in oculto en fase A — el QR aún no está disponible.
+        _goToTab(1);
         return;
 
       case 'open_payments':
-        await Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const MembershipCheckoutScreen()),
-        );
+        // Padel cobra por reserva — no hay checkout de membresía.
+        _goToTab(1);
         return;
 
       case 'open_explore':
-        ref.read(bottomNavIndexProvider.notifier).go(1);
-        Navigator.of(context).popUntil((route) => route.isFirst);
+      case 'open_branch':
+        _goToTab(1);
         return;
 
       case 'open_allies':
-        ref.read(bottomNavIndexProvider.notifier).go(2);
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        _goToTab(3);
         return;
 
       case 'open_promos':
-        ref.read(bottomNavIndexProvider.notifier).go(3);
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const PromotionsScreen()),
+        );
         return;
 
       case 'open_rewards':
-        ref.read(bottomNavIndexProvider.notifier).go(4);
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        await Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const RewardsScreen()),
+        );
         return;
 
-      case 'open_branch':
-        final branchId = action.payload['branchId']?.toString();
-        final branches = ref.read(branchesProvider).value ?? const <Branch>[];
-        final target = branchId != null
-            ? branches.where((b) => b.id == branchId).firstOrNull
-            : null;
-        if (target != null) {
-          await Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (_) => BranchDetailScreen(branch: target),
-            ),
-          );
-        } else {
-          ref.read(bottomNavIndexProvider.notifier).go(1);
-          Navigator.of(context).popUntil((route) => route.isFirst);
-        }
-        return;
-
-      case 'book_class':
-      case 'cancel_class':
-        final classId = action.payload['classId']?.toString() ?? '';
-        final branchId = action.payload['branchId']?.toString() ?? '';
+      case 'book_court':
+      case 'cancel_court':
+        final courtId = action.payload['courtId']?.toString() ?? '';
         final date = action.payload['date']?.toString() ?? '';
-        if (classId.isEmpty || branchId.isEmpty || date.isEmpty) {
-          ref.read(bottomNavIndexProvider.notifier).go(1);
-          Navigator.of(context).popUntil((route) => route.isFirst);
+        final time = action.payload['time']?.toString() ?? '';
+        if (courtId.isEmpty || date.isEmpty || time.isEmpty) {
+          _goToTab(1);
           return;
         }
-        setState(() => _runningAction = true);
-        try {
-          await ref.read(reservedClassesProvider.notifier).toggle(
-                classId,
-                branchId: branchId,
-                date: date,
-              );
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                action.type == 'book_class'
-                    ? 'Reserva confirmada'
-                    : 'Reserva cancelada',
+        if (action.type == 'cancel_court') {
+          setState(() => _runningAction = true);
+          try {
+            await cancelCourtBooking(courtId: courtId, date: date, time: time);
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Reserva cancelada')),
+            );
+          } catch (_) {
+            if (!mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('No se pudo cancelar la reserva'),
               ),
-            ),
-          );
-        } catch (_) {
-          if (!mounted) return;
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('No se pudo completar la acción de reserva'),
-            ),
-          );
-        } finally {
-          if (mounted) setState(() => _runningAction = false);
+            );
+          } finally {
+            if (mounted) setState(() => _runningAction = false);
+          }
+          return;
         }
+        // book_court: abrir la agenda de la cancha para que el socio
+        // confirme el slot y pague el anticipo.
+        final courts = ref.read(courtsProvider).value ?? const <Court>[];
+        final court = courts.where((c) => c.id == courtId).firstOrNull;
+        if (court == null) {
+          _goToTab(1);
+          return;
+        }
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => CourtScheduleScreen(
+              court: court,
+              initialDate: DateTime.tryParse(date),
+            ),
+          ),
+        );
+        return;
+
+      // Compat: acciones legacy de clases → tab Reservar.
+      case 'book_class':
+      case 'cancel_class':
+        _goToTab(1);
         return;
     }
+  }
+
+  void _goToTab(int index) {
+    ref.read(bottomNavIndexProvider.notifier).go(index);
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   String _formatTime(DateTime dt) {

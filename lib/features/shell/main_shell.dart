@@ -8,11 +8,12 @@ import '../../core/branding/brand.dart';
 import '../../core/config/app_config.dart';
 import '../../core/firebase/push_notification_service.dart';
 import '../../data/repositories/gym_repositories.dart';
-import '../allies/allies_screen.dart';
-import '../explore/explore_screen.dart';
+import '../court_reservations/courts_screen.dart';
 import '../home/home_screen.dart';
+import '../instructors/instructors_screen.dart';
 import '../promotions/promotions_screen.dart';
 import '../rewards/rewards_screen.dart';
+import '../sponsors/allies_screen.dart';
 import '../support/support_chat_screen.dart';
 import 'bottom_nav_provider.dart';
 
@@ -28,6 +29,7 @@ class _MainShellState extends ConsumerState<MainShell>
   StreamSubscription<int>? _tabSub;
   StreamSubscription<void>? _supportSub;
   StreamSubscription<void>? _rewardsSub;
+  StreamSubscription<void>? _promosSub;
   int _prevIndex = 0;
 
   late final AnimationController _tabFadeController = AnimationController(
@@ -38,10 +40,9 @@ class _MainShellState extends ConsumerState<MainShell>
 
   static const _screens = <Widget>[
     HomeScreen(),
-    ExploreScreen(),
+    CourtsScreen(),
+    InstructorsScreen(),
     AlliesScreen(),
-    PromotionsScreen(),
-    RewardsScreen(),
   ];
 
   @override
@@ -58,11 +59,15 @@ class _MainShellState extends ConsumerState<MainShell>
       _rewardsSub = PushNotificationService.rewardsRequests.listen(
         (_) => _openRewards(),
       );
+      _promosSub = PushNotificationService.promosRequests.listen(
+        (_) => _openPromos(),
+      );
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final initial = PushNotificationService.takeInitialTab();
         if (initial != null) _goToTab(initial);
         if (PushNotificationService.takeInitialSupport()) _openSupport();
         if (PushNotificationService.takeInitialRewards()) _openRewards();
+        if (PushNotificationService.takeInitialPromos()) _openPromos();
       });
     }
   }
@@ -85,11 +90,19 @@ class _MainShellState extends ConsumerState<MainShell>
     );
   }
 
+  /// Push con target 'promos' → abre Promociones (cupones/descuentos).
+  void _openPromos() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const PromotionsScreen()),
+    );
+  }
+
   @override
   void dispose() {
     _tabSub?.cancel();
     _supportSub?.cancel();
     _rewardsSub?.cancel();
+    _promosSub?.cancel();
     _tabFadeController.dispose();
     super.dispose();
   }
@@ -206,38 +219,29 @@ class MainBottomBar extends StatelessWidget {
                   ),
                   Expanded(
                     child: _BarItem(
-                      icon: Icons.calendar_month_outlined,
-                      activeIcon: Icons.calendar_month_rounded,
-                      label: 'Explorar',
+                      icon: Icons.sports_tennis_outlined,
+                      activeIcon: Icons.sports_tennis_rounded,
+                      label: 'Reservar',
                       selected: index == 1,
                       onTap: () => onChanged(1),
                     ),
                   ),
                   Expanded(
                     child: _BarItem(
-                      icon: Icons.handshake_outlined,
-                      activeIcon: Icons.handshake_rounded,
-                      label: 'Aliados',
+                      icon: Icons.sports_outlined,
+                      activeIcon: Icons.sports_rounded,
+                      label: 'Instructores',
                       selected: index == 2,
                       onTap: () => onChanged(2),
                     ),
                   ),
                   Expanded(
                     child: _BarItem(
-                      icon: Icons.local_activity_outlined,
-                      activeIcon: Icons.local_activity_rounded,
-                      label: 'Promos',
+                      icon: Icons.handshake_outlined,
+                      activeIcon: Icons.handshake_rounded,
+                      label: 'Patrocinadores',
                       selected: index == 3,
                       onTap: () => onChanged(3),
-                    ),
-                  ),
-                  Expanded(
-                    child: _BarItem(
-                      icon: Icons.emoji_events_outlined,
-                      activeIcon: Icons.emoji_events_rounded,
-                      label: 'Premios',
-                      selected: index == 4,
-                      onTap: () => onChanged(4),
                     ),
                   ),
                 ],

@@ -4,7 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../branding/brand.dart';
 
 /// Ids válidos del catálogo — los mismos que genera
-/// scripts/generate-coach-avatars.mjs en el B2B.
+/// scripts/generate-instructor-avatars.mjs en el B2B.
 const coachAvatarIds = <String>[
   'bronce',
   'tide',
@@ -71,7 +71,7 @@ class CoachAvatar extends StatelessWidget {
         width: size,
         height: height ?? size,
         child: SvgPicture.asset(
-          'assets/avatars/coaches/$id.svg',
+          'assets/avatars/instructors/$id.svg',
           fit: BoxFit.cover,
         ),
       ),

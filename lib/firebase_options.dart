@@ -1,5 +1,5 @@
-// File generated manually — equivalent to FlutterFire CLI output.
-// Regenerate with: flutterfire configure --project=rir-hub
+// Firebase options derived from the registered web, Android and iOS apps.
+// Regenerate with flutterfire configure after changing Firebase apps.
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
@@ -20,32 +20,30 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyBE_kyOkeOLo6TKjKfS0Z9r-Xhib0jWSKQ',
-    appId: '1:1081337347174:web:795cea254a6e8b989d01a7',
-    messagingSenderId: '1081337347174',
-    projectId: 'rir-hub',
-    authDomain: 'rir-hub.firebaseapp.com',
-    storageBucket: 'rir-hub.firebasestorage.app',
-    measurementId: 'G-24KFBLXC4E',
+    apiKey: "AIzaSyCiMo2WKbx8MAPArijNH-3xcXYwwYrLkp4",
+    appId: "1:788972475713:web:c38b379c845613a9d07dc0",
+    messagingSenderId: "788972475713",
+    projectId: "klay-hub",
+    authDomain: "klay-hub.firebaseapp.com",
+    storageBucket: "klay-hub.firebasestorage.app",
+    measurementId: "G-W788WRRTJY",
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDnJ4nfUvkkqQwhKAA7KMOPgqCjAGBdAoU',
-    appId: '1:1081337347174:android:ce047705326905239d01a7',
-    messagingSenderId: '1081337347174',
-    projectId: 'rir-hub',
-    storageBucket: 'rir-hub.firebasestorage.app',
+    apiKey: "AIzaSyDfPXW68oHYATvH8_pxl2diaEG0MhHOsXU",
+    appId: "1:788972475713:android:5754820ebfbd4667d07dc0",
+    messagingSenderId: "788972475713",
+    projectId: "klay-hub",
+    storageBucket: "klay-hub.firebasestorage.app",
   );
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyChA9pVf1ppamA7pqV_e86QDKNCmSESZ2o',
-    appId: '1:1081337347174:ios:6b4e298e8b3374349d01a7',
-    messagingSenderId: '1081337347174',
-    projectId: 'rir-hub',
-    storageBucket: 'rir-hub.firebasestorage.app',
-    androidClientId:
-        '1081337347174-amukb7jv0ti7nmhpajgm5f0f91h8f49b.apps.googleusercontent.com',
+    apiKey: "AIzaSyBgvNCO4Q5DYVgyTJaZUQkP6el8AV11AbQ",
+    appId: "1:788972475713:ios:9de8e7dcf26b9c2dd07dc0",
+    messagingSenderId: "788972475713",
+    projectId: "klay-hub",
+    storageBucket: "klay-hub.firebasestorage.app",
+    iosBundleId: "com.klayclub.app",
     iosClientId:
-        '1081337347174-ruaeevqh2vdm7m1hn149a4pcfcoipq4n.apps.googleusercontent.com',
-    iosBundleId: 'com.rirhub.app',
+        "788972475713-m8ijctcjpbo3r1u0t8ftu9rc1onbptl3.apps.googleusercontent.com",
   );
 }

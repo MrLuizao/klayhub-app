@@ -813,7 +813,7 @@ class _SponsorDetailScreenState extends ConsumerState<SponsorDetailScreen> {
                                                 urlTemplate:
                                                     'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                                                 userAgentPackageName:
-                                                    'com.rirhub.app',
+                                                    'com.klayclub.app',
                                               ),
                                               MarkerLayer(
                                                 markers: [
