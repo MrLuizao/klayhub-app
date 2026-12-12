@@ -6,9 +6,11 @@ import '../../../core/firebase/api_client.dart';
 import '../../../core/utils/haptics.dart';
 import '../../../core/widgets/badge_chip.dart';
 import '../../../core/widgets/capacity_bar.dart';
+import '../../../core/widgets/destructive_confirm_dialog.dart';
 import '../../../core/widgets/pressable_scale.dart';
 import '../../../data/models/gym_class.dart';
 import '../../../data/repositories/gym_repositories.dart';
+import '../../home/providers/branch_providers.dart';
 import '../../payments/providers/membership_provider.dart';
 import '../providers/reservation_provider.dart';
 
@@ -94,6 +96,12 @@ class ClassDetailSheet extends ConsumerWidget {
         );
     final full = gymClass.isFullFor(date);
     final booked = gymClass.bookedFor(date);
+
+    final branches = ref.watch(branchesProvider).value ?? const [];
+    final branchName = branches
+        .where((b) => b.id == gymClass.branchId)
+        .firstOrNull
+        ?.name;
 
     return Container(
       decoration: BoxDecoration(
@@ -234,6 +242,29 @@ class ClassDetailSheet extends ConsumerWidget {
                     ),
                   ],
                 ),
+                if (branchName != null && branchName.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.location_on_rounded,
+                        size: 15,
+                        color: brand.accent,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Sede · $branchName',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: brand.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
                 const SizedBox(height: 10),
                 CapacityBar(
                   value: gymClass.capacity > 0
@@ -341,6 +372,21 @@ class _ReserveButtonState extends ConsumerState<_ReserveButton> {
 
   Future<void> _toggle() async {
     if (_busy) return;
+    if (widget.reserved) {
+      final isToday = widget.date == GymClass.dateKey(DateTime.now());
+      final whenLabel = isToday ? 'hoy' : _ddmm(widget.date);
+      final confirmed = await DestructiveConfirmDialog.show(
+        context,
+        icon: Icons.event_busy_rounded,
+        title: '¿Cancelar reserva?',
+        message:
+            'Se liberará tu lugar en ${widget.gymClass.name} ($whenLabel · ${widget.gymClass.timeRange}).',
+        cancelLabel: 'Volver',
+        confirmLabel: 'Sí, cancelar',
+      );
+      if (!confirmed || !mounted) return;
+    }
+
     AppHaptics.medium();
     setState(() {
       _busy = true;
@@ -484,15 +530,6 @@ class _ReserveButtonState extends ConsumerState<_ReserveButton> {
                   colors: [brand.accent, brand.accentDark],
                 ),
           border: reserved ? Border.all(color: brand.accent, width: 1.5) : null,
-          boxShadow: reserved
-              ? null
-              : [
-                  BoxShadow(
-                    color: brand.accent.withValues(alpha: 0.3),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

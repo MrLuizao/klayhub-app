@@ -18,8 +18,11 @@ import '../payments/providers/membership_provider.dart';
 import 'providers/catalog_providers.dart';
 import 'providers/reservation_provider.dart';
 import '../checkin/widgets/checkin_sheet.dart';
+import '../home/providers/ai_coach_provider.dart';
 import '../home/providers/branch_providers.dart';
 import '../home/providers/favorite_branches_provider.dart';
+import '../support/support_actions.dart';
+import '../support/support_chat_screen.dart';
 import '../../core/widgets/branch_plan_restricted_sheet.dart';
 import 'widgets/class_detail_sheet.dart';
 import 'widgets/class_tile.dart';
@@ -52,6 +55,58 @@ class _BranchDetailScreenState extends ConsumerState<BranchDetailScreen> {
   String get _selectedDate =>
       GymClass.dateKey(DateTime.now().add(Duration(days: _selectedDay)));
 
+  /// Selecciona hasta 2 clases disponibles ideales según el horario habitual
+  /// y la ventana de menor aforo del Coach IA.
+  Map<String, String> _recommendedBadges({
+    required List<GymClass> classes,
+    required AiCoachData? coach,
+    required Set<String> reserved,
+    required String branchId,
+    required bool outOfScope,
+  }) {
+    if (coach == null || outOfScope) return const {};
+    final result = <String, String>{};
+    final usualMin = coach.usualHour * 60;
+    final bestMin = coach.bestHour * 60;
+
+    final candidates = classes.where((c) {
+      if (c.isFullFor(_selectedDate) || c.endedFor(_selectedDate)) return false;
+      final key = ReservedClassesNotifier.keyOf(c.id, branchId, _selectedDate);
+      return !reserved.contains(key);
+    }).toList();
+
+    // 1. Clase más cercana al horario habitual (±90 min)
+    GymClass? bestHabit;
+    var bestHabitDiff = 91;
+    for (final c in candidates) {
+      final diff = (c.startMinutes - usualMin).abs();
+      if (diff < bestHabitDiff) {
+        bestHabitDiff = diff;
+        bestHabit = c;
+      }
+    }
+    if (bestHabit != null) {
+      result[bestHabit.id] = 'IDEAL PARA TU HORARIO';
+    }
+
+    // 2. Clase en ventana de menor aforo (±60 min)
+    GymClass? bestQuiet;
+    var bestQuietDiff = 61;
+    for (final c in candidates) {
+      if (result.containsKey(c.id)) continue;
+      final diff = (c.startMinutes - bestMin).abs();
+      if (diff < bestQuietDiff) {
+        bestQuietDiff = diff;
+        bestQuiet = c;
+      }
+    }
+    if (bestQuiet != null) {
+      result[bestQuiet.id] = 'HORARIO MENOR AFORO';
+    }
+
+    return result;
+  }
+
   @override
   Widget build(BuildContext context) {
     final brand = context.brand;
@@ -59,6 +114,7 @@ class _BranchDetailScreenState extends ConsumerState<BranchDetailScreen> {
     final classesAsync = ref.watch(branchClassesProvider(branch.id));
     final trainersAsync = ref.watch(branchTrainersProvider(branch.id));
     final reserved = ref.watch(reservedClassesProvider);
+    final coach = ref.watch(aiCoachProvider).value;
     final isFavorite = ref.watch(
       favoriteBranchesProvider.select((ids) => ids.contains(branch.id)),
     );
@@ -111,6 +167,44 @@ class _BranchDetailScreenState extends ConsumerState<BranchDetailScreen> {
               ),
             ),
             actions: [
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: PressableScale(
+                  pressedScale: 0.88,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => SupportChatScreen(
+                        initialContext: SupportContext(
+                          screen: 'branch_detail',
+                          label: branch.name,
+                          entityId: branch.id,
+                          suggestedPrompts: [
+                            '¿Cuál es el mejor horario en ${branch.name}?',
+                            '¿Qué clases tienen cupo hoy?',
+                            '¿Mi plan incluye ${branch.name}?',
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.black.withValues(alpha: 0.35),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.14),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.support_agent_rounded,
+                      size: 17,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: PressableScale(
@@ -384,31 +478,41 @@ class _BranchDetailScreenState extends ConsumerState<BranchDetailScreen> {
                 ),
               ),
             ),
-            data: (classes) => SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) => Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: ClassTile(
-                    gymClass: classes[index],
-                    date: _selectedDate,
-                    outOfScope: outOfScope,
-                    reserved: reserved.contains(
-                      ReservedClassesNotifier.keyOf(
-                        classes[index].id,
-                        branch.id,
-                        _selectedDate,
+            data: (classes) {
+              final badges = _recommendedBadges(
+                classes: classes,
+                coach: coach,
+                reserved: reserved,
+                branchId: branch.id,
+                outOfScope: outOfScope,
+              );
+              return SliverList(
+                delegate: SliverChildBuilderDelegate(
+                  (context, index) => Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                    child: ClassTile(
+                      gymClass: classes[index],
+                      date: _selectedDate,
+                      outOfScope: outOfScope,
+                      aiBadge: badges[classes[index].id],
+                      reserved: reserved.contains(
+                        ReservedClassesNotifier.keyOf(
+                          classes[index].id,
+                          branch.id,
+                          _selectedDate,
+                        ),
+                      ),
+                      onTap: () => ClassDetailSheet.show(
+                        context,
+                        classes[index],
+                        date: _selectedDate,
                       ),
                     ),
-                    onTap: () => ClassDetailSheet.show(
-                      context,
-                      classes[index],
-                      date: _selectedDate,
-                    ),
                   ),
+                  childCount: classes.length,
                 ),
-                childCount: classes.length,
-              ),
-            ),
+              );
+            },
           ),
           SliverToBoxAdapter(
             child: Padding(
@@ -596,6 +700,11 @@ class _OccupancyCard extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           const ForecastLegend(),
+          const SizedBox(height: 12),
+          _BranchAiOccupancyStrip(
+            branch: branch,
+            outOfScope: outOfScope,
+          ),
           const SizedBox(height: 14),
           GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -839,6 +948,137 @@ class _NavButton extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Lectura predictiva de aforo y sugerencia de sede alternativa (1-tap)
+/// dentro de `_OccupancyCard`.
+class _BranchAiOccupancyStrip extends ConsumerWidget {
+  const _BranchAiOccupancyStrip({
+    required this.branch,
+    required this.outOfScope,
+  });
+
+  final Branch branch;
+  final bool outOfScope;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final brand = context.brand;
+    final forecast = ref.watch(todayForecastProvider(branch.id)).value;
+    final coach = ref.watch(aiCoachProvider).value;
+    final branches = ref.watch(branchesProvider).value ?? const <Branch>[];
+    final planAllBranches = ref.watch(
+      membershipProvider.select((m) => m.allBranches),
+    );
+    final memberBranch = ref.watch(memberProvider).value?.branchId;
+
+    // 1. Si esta sede está concurrida (>= 75%) y el plan cubre otra sede
+    //    abierta con menor aforo, ofrecer salto directo 1-tap.
+    Branch? calmerAlt;
+    if (branch.isOpen && branch.occupancy >= 0.75 && !outOfScope) {
+      final candidates = branches.where((b) {
+        if (b.id == branch.id || !b.isOpen) return false;
+        final accessible =
+            planAllBranches || memberBranch == null || b.id == memberBranch;
+        return accessible && b.occupancy + 0.12 < branch.occupancy;
+      }).toList()
+        ..sort((a, b) => a.occupancy.compareTo(b.occupancy));
+      calmerAlt = candidates.firstOrNull;
+    }
+
+    if (calmerAlt != null) {
+      final altPct = (calmerAlt.occupancy * 100).round();
+      return PressableScale(
+        pressedScale: 0.98,
+        onTap: () => Navigator.of(context).pushReplacement(
+          MaterialPageRoute(
+            builder: (_) => BranchDetailScreen(branch: calmerAlt!),
+          ),
+        ),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: brand.accent.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: brand.accent.withValues(alpha: 0.35)),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.auto_awesome_rounded, size: 15, color: brand.accent),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Ahora está concurrida · ${calmerAlt.name} está al $altPct%',
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w700,
+                    color: brand.textPrimary,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 6),
+              Icon(Icons.chevron_right_rounded, size: 17, color: brand.accent),
+            ],
+          ),
+        ),
+      );
+    }
+
+    // 2. Calcular mejor hora próxima en esta sede usando el pronóstico real,
+    //    con fallback a la ventana del Coach IA.
+    String? windowText;
+    int? pctEstimate;
+    if (forecast != null && forecast.length >= 23) {
+      final peak = forecast.reduce((a, b) => a > b ? a : b);
+      if (peak > 0) {
+        final nowHour = DateTime.now().hour;
+        final startHour = nowHour < 6 ? 6 : (nowHour > 21 ? 6 : nowHour);
+        var bestHour = startHour;
+        var bestRatio = 2.0;
+        for (var h = startHour; h <= 21; h++) {
+          final r = (forecast[h] / peak).clamp(0.0, 1.0);
+          if (r < bestRatio) {
+            bestRatio = r;
+            bestHour = h;
+          }
+        }
+        final from = '${bestHour.toString().padLeft(2, '0')}:00';
+        final to = '${(bestHour + 1).toString().padLeft(2, '0')}:00';
+        windowText = '$from - $to';
+        pctEstimate = (bestRatio * 100).round();
+      }
+    } else if (coach != null) {
+      windowText = coach.bestHourWindow;
+      pctEstimate = coach.bestHourOccupancyPct;
+    }
+
+    if (windowText == null) return const SizedBox.shrink();
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: brand.accent.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: brand.accent.withValues(alpha: 0.25)),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.auto_awesome_rounded, size: 14, color: brand.accent),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Ventana óptima hoy: $windowText (~$pctEstimate% estimado)',
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: FontWeight.w700,
+                color: brand.textPrimary,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

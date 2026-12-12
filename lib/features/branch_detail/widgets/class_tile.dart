@@ -11,6 +11,7 @@ class ClassTile extends StatelessWidget {
     required this.reserved,
     required this.date,
     this.outOfScope = false,
+    this.aiBadge,
     this.onTap,
   });
 
@@ -20,6 +21,10 @@ class ClassTile extends StatelessWidget {
   /// La sede del tile no la cubre el plan del socio (mono-sede) —
   /// reservar aquí siempre falla en el server.
   final bool outOfScope;
+
+  /// Etiqueta contextual opcional sugerida por el Coach IA (p. ej.
+  /// "IDEAL PARA TU HORARIO"). Solo se muestra si la clase sigue disponible.
+  final String? aiBadge;
 
   /// Fecha `YYYY-MM-DD` de la ocurrencia mostrada (selector de día).
   final String date;
@@ -46,6 +51,8 @@ class ClassTile extends StatelessWidget {
     final full = gymClass.isFullFor(date);
     final ended = gymClass.endedFor(date);
     final active = reserved && !full;
+    final showAiBadge =
+        aiBadge != null && !active && !full && !ended && !outOfScope;
 
     return PressableScale(
       onTap: onTap,
@@ -129,6 +136,43 @@ class ClassTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  if (showAiBadge) ...[
+                    Container(
+                      margin: const EdgeInsets.only(bottom: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: brand.accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(6),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 10,
+                            color: brand.accent,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              aiBadge!,
+                              style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.5,
+                                color: brand.accent,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                   Text(
                     gymClass.name,
                     style: TextStyle(

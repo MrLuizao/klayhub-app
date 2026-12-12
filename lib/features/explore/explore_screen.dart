@@ -9,6 +9,7 @@ import '../../core/widgets/branch_plan_restricted_sheet.dart';
 import '../../core/widgets/pressable_scale.dart';
 import '../../data/models/branch.dart';
 import '../../data/repositories/gym_repositories.dart';
+import '../home/providers/ai_coach_provider.dart';
 import '../home/providers/branch_providers.dart';
 import '../home/providers/favorite_branches_provider.dart';
 import '../home/widgets/branch_card.dart';
@@ -50,6 +51,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
     final favorites = ref.watch(favoriteBranchesProvider);
     final member = ref.watch(memberProvider).value;
     final membership = ref.watch(membershipProvider);
+    final coachAsync = ref.watch(aiCoachProvider);
     final memberBranch = member?.branchId;
     final planAllBranches = membership.allBranches;
     final branchesList = branchesAsync.value ?? const <Branch>[];
@@ -98,7 +100,19 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
                 ),
               ],
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 18),
+            if (branchesList.isNotEmpty)
+              _AiExploreInsightCard(
+                branches: branchesList,
+                favorites: favorites,
+                memberBranchId: memberBranch,
+                planAllBranches: planAllBranches,
+                coach: coachAsync.value,
+                onOpenBranch: (branch) => Navigator.of(
+                  context,
+                ).pushNamed('/branch', arguments: branch),
+              ),
+            const SizedBox(height: 16),
             Text(
               'Toca el corazón para fijar tu favorita',
               style: Theme.of(context).textTheme.bodySmall,
@@ -253,6 +267,166 @@ class _FilterChip extends StatelessWidget {
             letterSpacing: 0.7,
             color: fg,
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Tarjeta compacta de recomendación IA en Explorar:
+/// - Si la sede principal del socio está concurrida (>= 72%) y tiene acceso
+///   a otra sede abierta significativamente más libre, sugiere el cambio 1-tap.
+/// - De lo contrario, muestra la mejor ventana horaria estimada hoy.
+class _AiExploreInsightCard extends StatelessWidget {
+  const _AiExploreInsightCard({
+    required this.branches,
+    required this.favorites,
+    required this.memberBranchId,
+    required this.planAllBranches,
+    required this.coach,
+    required this.onOpenBranch,
+  });
+
+  final List<Branch> branches;
+  final Set<String> favorites;
+  final String? memberBranchId;
+  final bool planAllBranches;
+  final AiCoachData? coach;
+  final ValueChanged<Branch> onOpenBranch;
+
+  bool _isAccessible(Branch b) =>
+      planAllBranches || memberBranchId == null || b.id == memberBranchId;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.brand;
+    final accessibleOpen =
+        branches.where((b) => b.isOpen && _isAccessible(b)).toList()
+          ..sort((a, b) => a.occupancy.compareTo(b.occupancy));
+
+    final primary =
+        branches.where((b) => favorites.contains(b.id)).firstOrNull ??
+        (memberBranchId != null
+            ? branches.where((b) => b.id == memberBranchId).firstOrNull
+            : null) ??
+        accessibleOpen.firstOrNull;
+
+    Branch? calmerAlt;
+    if (primary != null && primary.occupancy >= 0.72) {
+      for (final candidate in accessibleOpen) {
+        if (candidate.id != primary.id &&
+            candidate.occupancy + 0.12 < primary.occupancy) {
+          calmerAlt = candidate;
+          break;
+        }
+      }
+    }
+
+    final Branch? targetBranch;
+    final String badgeText;
+    final String title;
+    final String subtitle;
+
+    if (calmerAlt != null && primary != null) {
+      final primaryPct = (primary.occupancy * 100).round();
+      final altPct = (calmerAlt.occupancy * 100).round();
+      targetBranch = calmerAlt;
+      badgeText = 'SEDE ALTERNATIVA IA';
+      title = 'Menos fila en ${calmerAlt.name} ($altPct%)';
+      subtitle =
+          '${primary.name} está al $primaryPct% ahora. Toca para ver horarios y clases libres.';
+    } else if (coach != null) {
+      targetBranch = primary ?? accessibleOpen.firstOrNull;
+      badgeText = 'COACH IA · HOY';
+      title =
+          'Mejor ventana: ${coach!.bestHourWindow} (~${coach!.bestHourOccupancyPct}%)';
+      subtitle =
+          'En ${coach!.branchName}. Sueles entrenar a las ${coach!.usualHourLabel} (${coach!.usualHourOccupancyPct}% estimado).';
+    } else if (accessibleOpen.isNotEmpty) {
+      final best = accessibleOpen.first;
+      final pct = (best.occupancy * 100).round();
+      targetBranch = best;
+      badgeText = 'RECOMENDADA AHORA';
+      title = '${best.name} tiene el menor aforo ($pct%)';
+      subtitle = 'Ideal para entrenar sin esperas en este momento.';
+    } else {
+      return const SizedBox.shrink();
+    }
+
+    return PressableScale(
+      onTap: targetBranch != null ? () => onOpenBranch(targetBranch!) : null,
+      pressedScale: 0.98,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Color.alphaBlend(
+            brand.accent.withValues(alpha: 0.08),
+            brand.surface,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: brand.accent.withValues(alpha: 0.32),
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 38,
+              height: 38,
+              decoration: BoxDecoration(
+                color: brand.accent.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.auto_awesome_rounded,
+                size: 19,
+                color: brand.accent,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    badgeText,
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: 0.9,
+                      color: brand.accent,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: brand.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.3,
+                      color: brand.textSecondary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (targetBranch != null) ...[
+              const SizedBox(width: 8),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: brand.accent,
+              ),
+            ],
+          ],
         ),
       ),
     );

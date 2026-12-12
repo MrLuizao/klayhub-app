@@ -12,7 +12,11 @@ import '../../core/widgets/coach_avatar.dart';
 import '../../core/widgets/pressable_scale.dart';
 import '../../core/widgets/skeleton_box.dart';
 import '../../data/models/branch.dart';
+import '../../data/models/gym_class.dart';
 import '../../data/repositories/gym_repositories.dart';
+import '../branch_detail/providers/catalog_providers.dart';
+import '../branch_detail/providers/reservation_provider.dart';
+import '../branch_detail/widgets/class_detail_sheet.dart';
 import '../checkin/widgets/checkin_sheet.dart';
 import '../payments/providers/membership_provider.dart';
 import '../trainers/providers/following_trainers_provider.dart';
@@ -180,6 +184,7 @@ class HomeScreen extends ConsumerWidget {
               duration: const Duration(milliseconds: 480),
               curve: Curves.easeOutCubic,
             ),
+        const _UpcomingClassesSection(),
         const SizedBox(height: 26),
         const _MyTrainersSection(),
       ],
@@ -252,6 +257,156 @@ class _SponsorsSection extends ConsumerWidget {
         );
       },
       orElse: () => const SizedBox.shrink(),
+    );
+  }
+}
+
+class _UpcomingClassesSection extends ConsumerWidget {
+  const _UpcomingClassesSection();
+
+  String _formatDateLabel(String dateKey) {
+    final now = DateTime.now();
+    final todayKey = GymClass.dateKey(now);
+    final tomorrowKey = GymClass.dateKey(now.add(const Duration(days: 1)));
+    if (dateKey == todayKey) return 'Hoy';
+    if (dateKey == tomorrowKey) return 'Mañana';
+    final parts = dateKey.split('-');
+    if (parts.length == 3) return '${parts[2]}/${parts[1]}';
+    return dateKey;
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final reserved = ref.watch(reservedClassesProvider);
+    if (reserved.isEmpty) return const SizedBox.shrink();
+
+    final brand = context.brand;
+    final branches = ref.watch(branchesProvider).value ?? const <Branch>[];
+
+    final entries = reserved
+        .map((k) => k.split('|'))
+        .where((p) => p.length == 3)
+        .map((p) => (classId: p[0], branchId: p[1], dateKey: p[2]))
+        .toList()
+      ..sort((a, b) => a.dateKey.compareTo(b.dateKey));
+
+    if (entries.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 26),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Mis próximas clases',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+              ),
+              BadgeChip(
+                label: '${entries.length}',
+                color: brand.accent,
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          for (var i = 0; i < entries.length; i++) ...[
+            if (i > 0) const SizedBox(height: 10),
+            Builder(
+              builder: (context) {
+                final entry = entries[i];
+                final branch = branches
+                    .where((b) => b.id == entry.branchId)
+                    .firstOrNull;
+                final classes = ref
+                        .watch(branchClassesProvider(entry.branchId))
+                        .value ??
+                    const <GymClass>[];
+                final gymClass = classes
+                    .where((c) => c.id == entry.classId)
+                    .firstOrNull;
+                final title = gymClass?.name ?? 'Clase reservada';
+                final timeLabel = gymClass != null
+                    ? '${gymClass.timeRange} · ${gymClass.room}'
+                    : _formatDateLabel(entry.dateKey);
+                final subtitle = branch != null
+                    ? '${branch.name} · $timeLabel'
+                    : timeLabel;
+
+                return PressableScale(
+                  onTap: gymClass == null
+                      ? null
+                      : () {
+                          ClassDetailSheet.show(
+                            context,
+                            gymClass,
+                            date: entry.dateKey,
+                          );
+                        },
+                  child: AppCard(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: brand.accent.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.event_available_rounded,
+                            color: brand.accent,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 15,
+                                ),
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                subtitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  color: brand.textSecondary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        BadgeChip(
+                          label: _formatDateLabel(entry.dateKey),
+                          color: brand.accent,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

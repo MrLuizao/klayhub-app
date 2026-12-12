@@ -12,6 +12,8 @@ import '../../core/widgets/app_card.dart';
 import '../../core/widgets/glass_icon_button.dart';
 import '../../core/widgets/pressable_scale.dart';
 import '../../core/widgets/primary_button.dart';
+import '../support/support_actions.dart';
+import '../support/support_chat_screen.dart';
 import 'providers/membership_provider.dart';
 
 class MembershipCheckoutScreen extends ConsumerStatefulWidget {
@@ -215,7 +217,30 @@ class _MembershipCheckoutScreenState
                       ),
                     ),
                     const Spacer(),
-                    const SizedBox(width: 42),
+                    GlassIconButton(
+                      icon: Icons.support_agent_rounded,
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => SupportChatScreen(
+                            initialContext: SupportContext(
+                              screen: 'payments',
+                              label: isCurrentlyActive
+                                  ? 'Upgrade de membresía (${currentPlan?.name ?? 'Activa'})'
+                                  : 'Renovación de membresía',
+                              entityId: currentPlan?.id,
+                              suggestedPrompts: [
+                                if (isCurrentlyActive)
+                                  '¿Qué beneficios gano si subo de plan?'
+                                else
+                                  '¿Qué plan me recomiendas renovar?',
+                                '¿Cuándo vence mi membresía actual?',
+                                'Tengo una duda sobre mi pago',
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 20),
