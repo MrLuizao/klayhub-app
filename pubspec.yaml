@@ -54,6 +54,7 @@ dependencies:
   flutter_local_notifications: ^22.3.1
   flutter_svg: ^2.3.0
   firebase_app_check: ^0.4.8
+  video_player: ^2.14.1
 
 dev_dependencies:
   flutter_test:
@@ -81,7 +82,10 @@ flutter:
   # scripts/generate-instructor-avatars.mjs en el repo B2B).
   assets:
     - assets/avatars/instructors/
+    - assets/branding/
+    - assets/courts/
     - assets/legal/
+    - assets/videos/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

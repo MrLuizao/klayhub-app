@@ -112,26 +112,15 @@ class _PointsCard extends StatelessWidget {
             height: 56,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(
-                colors: [
-                  BrandConfig.logoIndigo.withValues(alpha: 0.35),
-                  BrandConfig.logoViolet.withValues(alpha: 0.12),
-                  Colors.transparent,
-                ],
+              color: brand.accentDark.withValues(alpha: 0.22),
+              border: Border.all(
+                color: brand.accentDark.withValues(alpha: 0.45),
               ),
             ),
-            child: ShaderMask(
-              blendMode: BlendMode.srcIn,
-              shaderCallback: (bounds) => const LinearGradient(
-                colors: BrandConfig.logoGradientColors,
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ).createShader(bounds),
-              child: const Icon(
-                Icons.emoji_events_rounded,
-                size: 30,
-                color: Colors.white,
-              ),
+            child: Icon(
+              Icons.emoji_events_rounded,
+              size: 30,
+              color: brand.accent,
             ),
           ),
           const SizedBox(width: 14),
@@ -304,15 +293,6 @@ class _GoalCard extends ConsumerWidget {
                         border: Border.all(
                           color: n == goal ? brand.accent : brand.cardBorder,
                         ),
-                        boxShadow: n == goal
-                            ? [
-                                BoxShadow(
-                                  color: brand.accent.withValues(alpha: 0.28),
-                                  blurRadius: 12,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ]
-                            : null,
                       ),
                       child: Center(
                         child: Text(

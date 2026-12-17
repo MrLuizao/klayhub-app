@@ -100,13 +100,6 @@ class _AiCoachChatSheetState extends ConsumerState<AiCoachChatSheet> {
           left: BorderSide(color: brand.cardBorder),
           right: BorderSide(color: brand.cardBorder),
         ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
-            blurRadius: 30,
-            offset: const Offset(0, -6),
-          ),
-        ],
       ),
       child: Column(
         children: [
@@ -130,28 +123,14 @@ class _AiCoachChatSheetState extends ConsumerState<AiCoachChatSheet> {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        brand.accent,
-                        brand.accent.withValues(alpha: 0.65),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                    color: brand.accent,
                     borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: brand.accent.withValues(alpha: 0.3),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
                   ),
-                  child: const Center(
+                  child: Center(
                     child: Icon(
                       Icons.auto_awesome_rounded,
                       size: 22,
-                      color: Colors.white,
+                      color: brand.readableOn(brand.accent),
                     ),
                   ),
                 ),
@@ -365,20 +344,8 @@ class _AiCoachChatSheetState extends ConsumerState<AiCoachChatSheet> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          brand.accent,
-                          brand.accent.withValues(alpha: 0.8),
-                        ],
-                      ),
+                      color: brand.accent,
                       shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: brand.accent.withValues(alpha: 0.35),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
                     ),
                     child: Center(
                       child: chatState.isSending

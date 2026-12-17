@@ -139,24 +139,6 @@ class _ClaimMemberScreenState extends ConsumerState<ClaimMemberScreen>
       backgroundColor: brand.background,
       body: Stack(
         children: [
-          Positioned(
-            top: -120,
-            left: -80,
-            child: Container(
-              width: 320,
-              height: 320,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    BrandConfig.logoIndigo.withValues(alpha: 0.28),
-                    BrandConfig.logoViolet.withValues(alpha: 0.10),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(24, 36, 24, 32),
@@ -169,27 +151,13 @@ class _ClaimMemberScreenState extends ConsumerState<ClaimMemberScreen>
                       shape: BoxShape.circle,
                       color: brand.surface,
                       border: Border.all(
-                        color: BrandConfig.logoViolet.withValues(alpha: 0.45),
+                        color: brand.accent.withValues(alpha: 0.45),
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: BrandConfig.logoViolet.withValues(alpha: 0.3),
-                          blurRadius: 24,
-                        ),
-                      ],
                     ),
-                    child: ShaderMask(
-                      blendMode: BlendMode.srcIn,
-                      shaderCallback: (bounds) => const LinearGradient(
-                        colors: BrandConfig.logoGradientColors,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ).createShader(bounds),
-                      child: const Icon(
-                        Icons.badge_rounded,
-                        size: 32,
-                        color: Colors.white,
-                      ),
+                    child: Icon(
+                      Icons.badge_rounded,
+                      size: 32,
+                      color: brand.accent,
                     ),
                   ),
                 ).animate().scale(
@@ -333,16 +301,6 @@ class _ClaimMemberScreenState extends ConsumerState<ClaimMemberScreen>
                                     color: borderColor,
                                     width: isCurrent || hasChar ? 1.6 : 1.0,
                                   ),
-                                  boxShadow: isCurrent
-                                      ? [
-                                          BoxShadow(
-                                            color: brand.accent.withValues(
-                                              alpha: 0.28,
-                                            ),
-                                            blurRadius: 14,
-                                          ),
-                                        ]
-                                      : null,
                                 ),
                                 alignment: Alignment.center,
                                 child: AnimatedScale(

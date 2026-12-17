@@ -32,13 +32,6 @@ class DestructiveConfirmDialog {
               border: Border.all(
                 color: brand.occupancyHigh.withValues(alpha: 0.28),
               ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.6),
-                  blurRadius: 32,
-                  offset: const Offset(0, 16),
-                ),
-              ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,

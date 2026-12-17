@@ -62,6 +62,13 @@ class AppTheme {
       brightness: Brightness.dark,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: brand.background,
+      appBarTheme: AppBarTheme(
+        backgroundColor: brand.background,
+        foregroundColor: brand.textPrimary,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
+      ),
       textTheme: textTheme,
       splashFactory: InkSparkle.splashFactory,
       dividerTheme: DividerThemeData(color: brand.cardBorder, thickness: 1),

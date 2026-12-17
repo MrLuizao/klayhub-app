@@ -21,20 +21,8 @@ class PrimaryButton extends StatelessWidget {
         height: 54,
         padding: const EdgeInsets.symmetric(horizontal: 28),
         alignment: Alignment.center,
-        decoration: BoxDecoration(
+        decoration: brand.accentDecoration(
           borderRadius: BorderRadius.circular(99),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [brand.accent, brand.accentDark],
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: brand.accent.withValues(alpha: 0.28),
-              blurRadius: 20,
-              offset: const Offset(0, 6),
-            ),
-          ],
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

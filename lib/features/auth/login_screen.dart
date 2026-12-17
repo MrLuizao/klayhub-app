@@ -29,9 +29,6 @@ class LoginScreen extends ConsumerStatefulWidget {
 }
 
 class _LoginScreenState extends ConsumerState<LoginScreen> {
-  static const _indigo = Color(0xFF6D5DF1);
-  static const _violet = Color(0xFF8B5CF6);
-  static const _pink = Color(0xFFEC4899);
 
   bool _loading = false;
   String? _error;
@@ -103,42 +100,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       backgroundColor: brand.background,
       body: Stack(
         children: [
-          Positioned(
-            top: -140,
-            right: -110,
-            child: Container(
-              width: 340,
-              height: 340,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    _indigo.withValues(alpha: 0.26),
-                    _violet.withValues(alpha: 0.08),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -160,
-            left: -130,
-            child: Container(
-              width: 360,
-              height: 360,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    _pink.withValues(alpha: 0.28),
-                    _violet.withValues(alpha: 0.08),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -148,63 +109,28 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Center(
-                      child: Stack(
-                        alignment: Alignment.center,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: 180,
-                            height: 90,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(99),
-                              gradient: RadialGradient(
-                                colors: [
-                                  _indigo.withValues(alpha: 0.28),
-                                  _pink.withValues(alpha: 0.10),
-                                  Colors.transparent,
-                                ],
-                              ),
+                          const Text(
+                            'PUNTO 30',
+                            style: TextStyle(
+                              fontSize: 40,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -1.2,
+                              height: 1.0,
+                              color: Colors.white,
                             ),
                           ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Text(
-                                'KLAY',
-                                style: TextStyle(
-                                  fontSize: 40,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -1.2,
-                                  height: 1.0,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              ShaderMask(
-                                blendMode: BlendMode.srcIn,
-                                shaderCallback: (bounds) =>
-                                    const LinearGradient(
-                                      colors: [_indigo, _violet, _pink],
-                                      begin: Alignment.centerLeft,
-                                      end: Alignment.centerRight,
-                                    ).createShader(
-                                      Rect.fromLTWH(
-                                        0,
-                                        0,
-                                        bounds.width,
-                                        bounds.height,
-                                      ),
-                                    ),
-                                child: const Text(
-                                  'CLUB',
-                                  style: TextStyle(
-                                    fontSize: 40,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -1.2,
-                                    height: 1.0,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ],
+                          Text(
+                            'CLUB',
+                            style: TextStyle(
+                              fontSize: 40,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -1.2,
+                              height: 1.0,
+                              color: brand.accent,
+                            ),
                           ),
                         ],
                       )

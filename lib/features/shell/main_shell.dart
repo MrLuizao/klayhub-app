@@ -43,6 +43,7 @@ class _MainShellState extends ConsumerState<MainShell>
     CourtsScreen(),
     InstructorsScreen(),
     AlliesScreen(),
+    RewardsScreen(),
   ];
 
   @override
@@ -194,13 +195,6 @@ class MainBottomBar extends StatelessWidget {
               left: BorderSide(color: brand.cardBorder),
               right: BorderSide(color: brand.cardBorder),
             ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.65),
-                blurRadius: 32,
-                offset: const Offset(0, -10),
-              ),
-            ],
           ),
           child: SafeArea(
             top: false,
@@ -219,8 +213,8 @@ class MainBottomBar extends StatelessWidget {
                   ),
                   Expanded(
                     child: _BarItem(
-                      icon: Icons.sports_tennis_outlined,
-                      activeIcon: Icons.sports_tennis_rounded,
+                      icon: Icons.event_available_outlined,
+                      activeIcon: Icons.event_available_rounded,
                       label: 'Reservar',
                       selected: index == 1,
                       onTap: () => onChanged(1),
@@ -228,9 +222,9 @@ class MainBottomBar extends StatelessWidget {
                   ),
                   Expanded(
                     child: _BarItem(
-                      icon: Icons.sports_outlined,
-                      activeIcon: Icons.sports_rounded,
-                      label: 'Instructores',
+                      icon: Icons.sports_tennis_outlined,
+                      activeIcon: Icons.sports_tennis_rounded,
+                      label: 'Clases',
                       selected: index == 2,
                       onTap: () => onChanged(2),
                     ),
@@ -239,9 +233,18 @@ class MainBottomBar extends StatelessWidget {
                     child: _BarItem(
                       icon: Icons.handshake_outlined,
                       activeIcon: Icons.handshake_rounded,
-                      label: 'Patrocinadores',
+                      label: 'Aliados',
                       selected: index == 3,
                       onTap: () => onChanged(3),
+                    ),
+                  ),
+                  Expanded(
+                    child: _BarItem(
+                      icon: Icons.emoji_events_outlined,
+                      activeIcon: Icons.emoji_events_rounded,
+                      label: 'Premios',
+                      selected: index == 4,
+                      onTap: () => onChanged(4),
                     ),
                   ),
                 ],

@@ -32,20 +32,7 @@ class HomeHeader extends ConsumerWidget {
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  brand.accent,
-                  brand.accentDark.withValues(alpha: 0.7),
-                ],
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: brand.accent.withValues(alpha: 0.25),
-                  blurRadius: 12,
-                ),
-              ],
+              color: brand.accent,
             ),
             child: ClipOval(
               child: MemberAvatar(
@@ -154,13 +141,6 @@ class _CoachAiButton extends StatelessWidget {
           border: Border.all(
             color: brand.accent.withValues(alpha: 0.4),
           ),
-          boxShadow: [
-            BoxShadow(
-              color: brand.accent.withValues(alpha: 0.14),
-              blurRadius: 10,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
         child: Center(
           child: Icon(

@@ -16,6 +16,7 @@ class BrandConfig extends ThemeExtension<BrandConfig> {
     this.occupancyLow = const Color(0xFF10B981),
     this.occupancyMedium = const Color(0xFFF59E0B),
     this.occupancyHigh = const Color(0xFFEF4444),
+    this.useGradients = false,
   });
 
   final String id;
@@ -31,10 +32,30 @@ class BrandConfig extends ThemeExtension<BrandConfig> {
   final Color occupancyLow;
   final Color occupancyMedium;
   final Color occupancyHigh;
+  final bool useGradients;
 
-  static const Color logoIndigo = Color(0xFF6D5DF1);
-  static const Color logoViolet = Color(0xFF8B5CF6);
-  static const Color logoPink = Color(0xFFEC4899);
+  /// Decoración de acento configurable: sólida por defecto, o con degradado
+  /// únicamente si el cliente habilita `useGradients = true`.
+  BoxDecoration accentDecoration({
+    required BorderRadius borderRadius,
+  }) =>
+      useGradients
+          ? BoxDecoration(
+              borderRadius: borderRadius,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [accent, accentDark],
+              ),
+            )
+          : BoxDecoration(
+              borderRadius: borderRadius,
+              color: accent,
+            );
+
+  static const Color logoIndigo = Color(0xFF1E22AA);
+  static const Color logoViolet = Color(0xFF2D35D6);
+  static const Color logoPink = Color(0xFFB1D600);
 
   static const List<Color> logoGradientColors = [
     logoIndigo,

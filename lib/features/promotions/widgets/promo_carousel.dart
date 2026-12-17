@@ -71,18 +71,8 @@ class _PromoCarouselState extends State<PromoCarousel> {
                         url: promo.imageUrl,
                         icon: Icons.local_offer_rounded,
                       ),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                            colors: [
-                              Colors.black.withValues(alpha: 0.88),
-                              Colors.black.withValues(alpha: 0.4),
-                              Colors.transparent,
-                            ],
-                          ),
-                        ),
+                      ColoredBox(
+                        color: brand.background.withValues(alpha: 0.62),
                       ),
                       Padding(
                         padding: const EdgeInsets.all(16),

@@ -4,15 +4,15 @@ import 'brand.dart';
 
 const klayClub = BrandConfig(
   id: 'klay_club',
-  appName: 'KLAY CLUB',
-  tagline: 'Reserva tu cancha',
-  background: Color(0xFF050505),
-  surface: Color(0xFF111411),
-  cardBorder: Color(0xFF232823),
-  accent: Color(0xFFF4E701),
-  accentDark: Color(0xFF9E8E00),
+  appName: 'PUNTO 30',
+  tagline: 'Pádel Club · Metepec',
+  background: Color(0xFF080C23),
+  surface: Color(0xFF111737),
+  cardBorder: Color(0xFF232C5C),
+  accent: Color(0xFFB1D600),
+  accentDark: Color(0xFF1E22AA),
   textPrimary: Color(0xFFFFFFFF),
-  textSecondary: Color(0xFF9AA39A),
+  textSecondary: Color(0xFFB8C0E0),
 );
 
 const novaFit = BrandConfig(

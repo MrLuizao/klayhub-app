@@ -15,11 +15,11 @@ const mockBranches = <Branch>[
   Branch(
     id: 'default',
     brandId: 'klay_club',
-    name: 'Sede Central',
+    name: 'Punto 30 · Metepec',
     maxCapacity: 120,
     currentCapacity: 0,
     status: 'OPEN',
-    address: 'Av. Hidalgo · Centro, Toluca',
+    address: 'Entre Condado del Valle y Dreams Lagoons Foresta, Metepec',
     openMinutes: 7 * 60,
     closeMinutes: 23 * 60,
     lat: 19.2926,
@@ -299,7 +299,7 @@ final mockCoupons = <Coupon>[
   Coupon(
     id: 'c4',
     brandId: 'klay_club',
-    title: 'Merch KLAY CLUB -15%',
+    title: 'Merch Punto 30 -15%',
     description: 'Camisetas, guantes y accesorios',
     badge: '-15%',
     code: 'CF-MERCH15',
@@ -367,7 +367,7 @@ final mockNotices = <(IconData, String, String, String)>[
   ),
   (
     Icons.local_fire_department_rounded,
-    'Reto KLAY CLUB 30 días',
+    'Reto Punto 30 días',
     'Suma 12 entrenamientos y gana merchandising exclusivo.',
     'Ayer',
   ),

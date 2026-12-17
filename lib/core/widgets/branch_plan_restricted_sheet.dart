@@ -66,35 +66,16 @@ class BranchPlanRestrictedSheet extends StatelessWidget {
               height: 72,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    BrandConfig.logoIndigo.withValues(alpha: 0.22),
-                    BrandConfig.logoPink.withValues(alpha: 0.18),
-                  ],
-                ),
+                color: brand.accentDark.withValues(alpha: 0.2),
                 border: Border.all(
-                  color: BrandConfig.logoViolet.withValues(alpha: 0.45),
+                  color: brand.accent.withValues(alpha: 0.45),
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: BrandConfig.logoViolet.withValues(alpha: 0.2),
-                    blurRadius: 24,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
               ),
               child: Center(
-                child: ShaderMask(
-                  shaderCallback: (bounds) => const LinearGradient(
-                    colors: BrandConfig.logoGradientColors,
-                  ).createShader(bounds),
-                  child: const Icon(
-                    Icons.lock_rounded,
-                    size: 34,
-                    color: Colors.white,
-                  ),
+                child: Icon(
+                  Icons.lock_rounded,
+                  size: 34,
+                  color: brand.accent,
                 ),
               ),
             ),
@@ -140,7 +121,7 @@ class BranchPlanRestrictedSheet extends StatelessWidget {
                   ],
                   const TextSpan(
                     text:
-                        '.\n\nPara entrenar, hacer check-in y marcar como favoritas todas las sedes de KLAY CLUB como ',
+                        '.\n\nPara entrenar, hacer check-in y marcar como favoritas todas las sedes de Punto 30 como ',
                   ),
                   TextSpan(
                     text: branch.name,

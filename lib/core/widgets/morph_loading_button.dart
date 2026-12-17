@@ -29,13 +29,8 @@ class MorphLoadingButton extends StatelessWidget {
         duration: const Duration(milliseconds: 320),
         curve: Curves.easeOutCubic,
         height: 56,
-        decoration: BoxDecoration(
+        decoration: brand.accentDecoration(
           borderRadius: BorderRadius.circular(99),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [brand.accent, brand.accentDark],
-          ),
         ),
         child: AnimatedSwitcher(
           duration: const Duration(milliseconds: 260),

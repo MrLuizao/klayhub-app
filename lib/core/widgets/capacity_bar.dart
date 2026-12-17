@@ -31,9 +31,7 @@ class CapacityBar extends StatelessWidget {
                   widthFactor: animated < 0.03 ? 0.03 : animated,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [color.withValues(alpha: 0.55), color],
-                      ),
+                      color: color,
                     ),
                   ),
                 ),

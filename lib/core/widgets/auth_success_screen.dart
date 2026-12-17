@@ -39,9 +39,6 @@ class AuthSuccessScreen extends StatefulWidget {
 }
 
 class _AuthSuccessScreenState extends State<AuthSuccessScreen> {
-  static const _indigo = Color(0xFF6D5DF1);
-  static const _violet = Color(0xFF8B5CF6);
-  static const _pink = Color(0xFFEC4899);
 
   @override
   void initState() {
@@ -73,33 +70,11 @@ class _AuthSuccessScreenState extends State<AuthSuccessScreen> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Container(
-                  width: 320,
-                  height: 320,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        _indigo.withValues(alpha: 0.26),
-                        _violet.withValues(alpha: 0.12),
-                        _pink.withValues(alpha: 0.05),
-                        Colors.transparent,
-                      ],
-                    ),
-                  ),
-                )
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .scale(
-                  begin: const Offset(0.88, 0.88),
-                  end: const Offset(1.14, 1.14),
-                  duration: 900.ms,
-                  curve: Curves.easeInOut,
-                ),
             Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Text(
-                      'KLAY',
+                      'PUNTO 30',
                       style: TextStyle(
                         fontSize: 42,
                         fontWeight: FontWeight.w900,
@@ -108,25 +83,14 @@ class _AuthSuccessScreenState extends State<AuthSuccessScreen> {
                         color: Colors.white,
                       ),
                     ),
-                    ShaderMask(
-                      blendMode: BlendMode.srcIn,
-                      shaderCallback: (bounds) =>
-                          const LinearGradient(
-                            colors: [_indigo, _violet, _pink],
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
-                          ).createShader(
-                            Rect.fromLTWH(0, 0, bounds.width, bounds.height),
-                          ),
-                      child: const Text(
-                        'CLUB',
-                        style: TextStyle(
-                          fontSize: 42,
-                          fontWeight: FontWeight.w900,
-                          letterSpacing: -1.2,
-                          height: 1.0,
-                          color: Colors.white,
-                        ),
+                    Text(
+                      'CLUB',
+                      style: TextStyle(
+                        fontSize: 42,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: -1.2,
+                        height: 1.0,
+                        color: brand.accent,
                       ),
                     ),
                   ],

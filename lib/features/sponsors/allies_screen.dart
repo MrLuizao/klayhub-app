@@ -14,6 +14,9 @@ import '../../core/widgets/pressable_scale.dart';
 import '../../data/models/sponsor_ad.dart';
 import '../home/providers/sponsor_ads_provider.dart';
 import '../metrics/ad_metrics_provider.dart';
+import '../promotions/providers/promotions_providers.dart';
+import '../promotions/widgets/coupon_card.dart';
+import '../promotions/widgets/coupon_qr_sheet.dart';
 
 /// Espacio publicitario vendible — rate card estático.
 /// Los precios varían por ubicación: el carrusel del Home es el
@@ -68,16 +71,71 @@ const _adSpaces = [
   ),
 ];
 
-class AlliesScreen extends ConsumerWidget {
+class AlliesScreen extends ConsumerStatefulWidget {
   const AlliesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<AlliesScreen> createState() => _AlliesScreenState();
+}
+
+class _AlliesScreenState extends ConsumerState<AlliesScreen> {
+  static const _filters = [
+    ('all', 'Todos'),
+    ('alimentos', 'Alimentos'),
+    ('deporte', 'Deporte'),
+    ('bienestar', 'Bienestar'),
+    ('servicios', 'Servicios'),
+  ];
+
+  String _filter = 'all';
+  bool _isGrid = false;
+
+  bool _matchesFilter(SponsorAd ad, String filter) {
+    if (filter == 'all') return true;
+    final text =
+        '${ad.advertiser} ${ad.title} ${ad.subtitle} ${ad.description}'
+            .toLowerCase();
+    return switch (filter) {
+      'alimentos' =>
+        text.contains('café') ||
+            text.contains('cafe') ||
+            text.contains('bebida') ||
+            text.contains('smoothie') ||
+            text.contains('bowl') ||
+            text.contains('green lab'),
+      'deporte' =>
+        text.contains('pádel') ||
+            text.contains('padel') ||
+            text.contains('pala') ||
+            text.contains('pelota') ||
+            text.contains('shop'),
+      'bienestar' =>
+        text.contains('fisio') ||
+            text.contains('muscular') ||
+            text.contains('nutri') ||
+            text.contains('recuperación') ||
+            text.contains('salud'),
+      'servicios' =>
+        text.contains('barber') ||
+            text.contains('lavado') ||
+            text.contains('wash') ||
+            text.contains('auto') ||
+            text.contains('corte'),
+      _ => true,
+    };
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final brand = context.brand;
     /// El directorio muestra TODOS los anuncios activos: primero los
     /// del carrusel (fijados — es lo que pagaron) y el resto en orden
     /// aleatorio para que no haya favoritismo.
     final sorted = ref.watch(alliesAdsProvider);
+    final filtered = sorted
+        .where((ad) => _matchesFilter(ad, _filter))
+        .toList();
+    final generated = ref.watch(generatedCouponsProvider).values.toList();
 
     return Stack(
       children: [
@@ -85,101 +143,167 @@ class AlliesScreen extends ConsumerWidget {
         ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 130),
           children: [
-            Text('Patrocinadores', style: Theme.of(context).textTheme.headlineMedium),
+            Text('Aliados', style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 6),
             Text(
-              'Las marcas que apoyan tu entrenamiento',
+              'Marcas del club, beneficios y promociones',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
             const SizedBox(height: 20),
             PressableScale(
               onTap: () => _AdSpacesSheet.show(context),
               child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: brand.accent.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: brand.accent.withValues(alpha: 0.3)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 42,
-                  height: 42,
-                  decoration: BoxDecoration(
-                    color: brand.accent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: brand.accent.withValues(alpha: 0.4),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: brand.surface,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: brand.cardBorder),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Anuncia tu marca aquí',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w900,
+                              color: brand.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            'Planes y espacios disponibles en el club',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: brand.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    const SizedBox(width: 12),
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: brand.accent,
+                      ),
+                      child: Icon(
+                        Icons.campaign_rounded,
+                        size: 19,
+                        color: brand.background,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        const SizedBox(height: 24),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'NUESTROS ALIADOS',
+                style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                  letterSpacing: 1.4,
+                  color: brand.textSecondary,
+                ),
+              ),
+            ),
+            PressableScale(
+              pressedScale: 0.92,
+              onTap: () {
+                AppHaptics.selection();
+                setState(() => _isGrid = !_isGrid);
+              },
+              child: Tooltip(
+                message: _isGrid ? 'Vista en lista' : 'Vista en cuadrícula',
+                child: Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: brand.surface,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(color: brand.cardBorder),
                   ),
                   child: Icon(
-                    Icons.campaign_outlined,
-                    size: 20,
-                    color: brand.accent,
+                    _isGrid
+                        ? Icons.view_agenda_outlined
+                        : Icons.grid_view_rounded,
+                    size: 17,
+                    color: brand.textPrimary,
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Anuncia tu marca aquí',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w900,
-                          color: brand.textPrimary,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        'Anuncia tu marca en línea · Ver planes y disponibilidad',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: brand.textSecondary,
-                        ),
-                      ),
-                    ],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        SizedBox(
+          height: 36,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: _filters.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (context, index) {
+              final (id, label) = _filters[index];
+              final selected = _filter == id;
+              return PressableScale(
+                pressedScale: 0.95,
+                onTap: () {
+                  AppHaptics.selection();
+                  setState(() => _filter = id);
+                },
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: selected ? brand.accent : brand.surface,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: selected ? brand.background : brand.textPrimary,
+                    ),
                   ),
                 ),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 20,
-                  color: brand.accent,
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
-        const SizedBox(height: 24),
-        Text(
-          'NUESTROS ALIADOS',
-          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-            letterSpacing: 1.4,
-            color: brand.textSecondary,
-          ),
-        ),
-        const SizedBox(height: 12),
-        if (sorted.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: brand.surface,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: brand.cardBorder),
+        const SizedBox(height: 14),
+        if (filtered.isEmpty)
+          const _EmptySectionCard(
+            icon: Icons.storefront_outlined,
+            title: 'Sin aliados en esta categoría',
+            subtitle: 'Prueba seleccionando otro filtro arriba.',
+          )
+        else if (_isGrid)
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: 0.86,
             ),
-            child: Text(
-              'Aún no hay aliados activos',
-              style: Theme.of(context).textTheme.bodySmall,
-              textAlign: TextAlign.center,
-            ),
+            itemCount: filtered.length,
+            itemBuilder: (context, i) => _AllyGridCard(ad: filtered[i])
+                .animate(delay: Duration(milliseconds: 40 + i * 50))
+                .fadeIn(duration: const Duration(milliseconds: 300)),
           )
         else
-          for (var i = 0; i < sorted.length; i++) ...[
-            _AllyCard(ad: sorted[i])
+          for (var i = 0; i < filtered.length; i++) ...[
+            _AllyCard(ad: filtered[i])
                 .animate(delay: Duration(milliseconds: 50 + i * 65))
                 .fadeIn(duration: const Duration(milliseconds: 340))
                 .slideY(
@@ -190,6 +314,30 @@ class AlliesScreen extends ConsumerWidget {
                 ),
             const SizedBox(height: 10),
           ],
+        const SizedBox(height: 24),
+        Text(
+          'Cupones',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 12),
+        if (generated.isEmpty)
+          const Padding(
+            padding: EdgeInsets.only(bottom: 12),
+            child: _EmptySectionCard(
+              icon: Icons.confirmation_number_outlined,
+              title: 'Sin cupones de aliados aún',
+              subtitle:
+                  'Elige un aliado arriba y presiona "Obtener cupón" para activarlo.',
+            ),
+          ),
+        for (var i = 0; i < generated.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: CouponCard(
+              coupon: generated[i],
+              onTap: () => CouponQrSheet.show(context, generated[i]),
+            ),
+          )
           ],
         ),
       ],
@@ -552,12 +700,8 @@ class _AllyCard extends ConsumerWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: brand.surface,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: ad.placement != 'list'
-                ? brand.accent.withValues(alpha: 0.38)
-                : brand.cardBorder,
-          ),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: brand.cardBorder),
         ),
         child: Row(
           children: [
@@ -627,14 +771,190 @@ class _AllyCard extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: brand.textSecondary,
-            ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _AllyGridCard extends ConsumerWidget {
+  const _AllyGridCard({required this.ad});
+
+  final SponsorAd ad;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final brand = context.brand;
+    return PressableScale(
+      enableHaptic: true,
+      onTap: () {
+        ref.read(adMetricsProvider.notifier).track(ad.id, 'tap');
+        Navigator.of(context).pushNamed('/sponsor', arguments: ad);
+      },
+      pressedScale: 0.97,
+      child: Container(
+        decoration: BoxDecoration(
+          color: brand.surface,
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: brand.cardBorder),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(17),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: 100,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CoverImage(
+                      url: ad.imageUrl,
+                      icon: Icons.storefront_outlined,
+                    ),
+                    if (ad.badge.trim().isNotEmpty)
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: brand.background.withValues(alpha: 0.85),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Text(
+                            ad.badge.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: 8.5,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: 0.6,
+                              color: brand.accent,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        ad.advertiser.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w900,
+                          letterSpacing: 1.0,
+                          color: brand.accent,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        ad.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: brand.textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Expanded(
+                        child: Text(
+                          ad.subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 10.5,
+                            fontWeight: FontWeight.w500,
+                            height: 1.25,
+                            color: brand.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptySectionCard extends StatelessWidget {
+  const _EmptySectionCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final brand = context.brand;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: brand.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: brand.cardBorder),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: brand.accent.withValues(alpha: 0.14),
+            ),
+            child: Icon(icon, size: 20, color: brand.accent),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                    color: brand.textPrimary,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w500,
+                    height: 1.3,
+                    color: brand.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

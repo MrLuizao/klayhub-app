@@ -13,6 +13,7 @@ import '../../core/widgets/member_avatar.dart';
 import '../../core/widgets/pressable_scale.dart';
 import '../../data/repositories/gym_repositories.dart';
 import '../court_reservations/providers/court_providers.dart';
+import '../court_reservations/widgets/my_court_bookings_section.dart';
 import '../legal/legal_screen.dart';
 import '../promotions/promotions_screen.dart';
 import '../rewards/rewards_screen.dart';
@@ -94,13 +95,6 @@ class ProfileScreen extends ConsumerWidget {
                                 color: brand.accent,
                                 width: 2,
                               ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: brand.accent.withValues(alpha: 0.24),
-                                  blurRadius: 24,
-                                  spreadRadius: 1,
-                                ),
-                              ],
                             ),
                           ),
                           MemberAvatar(
@@ -171,32 +165,16 @@ class ProfileScreen extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 26),
+        if (upcoming > 0) ...[
+          const MyCourtBookingsSection(),
+          const SizedBox(height: 26),
+        ],
         Text('Cuenta', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 12),
         AppCard(
           padding: EdgeInsets.zero,
           child: Column(
             children: [
-              _ActionRow(
-                icon: Icons.local_activity_outlined,
-                label: 'Promociones',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const PromotionsScreen(),
-                  ),
-                ),
-              ),
-              Divider(height: 1, indent: 56, color: brand.cardBorder),
-              _ActionRow(
-                icon: Icons.emoji_events_outlined,
-                label: 'Recompensas',
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const RewardsScreen(),
-                  ),
-                ),
-              ),
-              Divider(height: 1, indent: 56, color: brand.cardBorder),
               _ActionRow(
                 icon: Icons.chat_bubble_outline_rounded,
                 label: 'Ayuda y soporte',

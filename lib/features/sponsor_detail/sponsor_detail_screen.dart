@@ -179,28 +179,6 @@ class _SponsorDetailScreenState extends ConsumerState<SponsorDetailScreen> {
       backgroundColor: brand.background,
       body: Stack(
         children: [
-          // Luz ambiental superior inmersiva con el color de marca del aliado
-          Positioned(
-            top: -80 - (_scrollOffset * 0.35),
-            left: -60,
-            right: -60,
-            height: 460,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, -0.4),
-                    radius: 1.05,
-                    colors: [
-                      ally.withValues(alpha: 0.34),
-                      ally.withValues(alpha: 0.12),
-                      brand.background.withValues(alpha: 0),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
           CustomScrollView(
             controller: _scrollController,
             physics: const BouncingScrollPhysics(
@@ -314,43 +292,9 @@ class _SponsorDetailScreenState extends ConsumerState<SponsorDetailScreen> {
                             icon: Icons.storefront_rounded,
                           ),
                         ),
-                      // Degradado tipo portada de playlist de Spotify que se funde con el fondo
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            stops: const [0.0, 0.35, 0.72, 1.0],
-                            colors: [
-                              Colors.black.withValues(alpha: 0.5),
-                              Colors.transparent,
-                              brand.background.withValues(alpha: 0.72),
-                              brand.background,
-                            ],
-                          ),
-                        ),
-                      ),
-                      // Resplandor inferior del color del aliado
-                      Positioned(
-                        left: 0,
-                        right: 0,
-                        bottom: 0,
-                        height: 150,
-                        child: IgnorePointer(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topCenter,
-                                end: Alignment.bottomCenter,
-                                colors: [
-                                  Colors.transparent,
-                                  ally.withValues(alpha: 0.22),
-                                  brand.background,
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+                      // Overlay plano para legibilidad
+                      ColoredBox(
+                        color: brand.background.withValues(alpha: 0.45),
                       ),
                       // Contador de fotos interactivo en esquina superior derecha
                       if (gallery.length > 1)
@@ -463,13 +407,6 @@ class _SponsorDetailScreenState extends ConsumerState<SponsorDetailScreen> {
                                     decoration: BoxDecoration(
                                       color: ally,
                                       borderRadius: BorderRadius.circular(99),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: ally.withValues(alpha: 0.45),
-                                          blurRadius: 12,
-                                          offset: const Offset(0, 3),
-                                        ),
-                                      ],
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -634,16 +571,6 @@ class _SponsorDetailScreenState extends ConsumerState<SponsorDetailScreen> {
                                       color: selected ? ally : brand.cardBorder,
                                       width: selected ? 2 : 1,
                                     ),
-                                    boxShadow: selected
-                                        ? [
-                                            BoxShadow(
-                                              color: ally.withValues(
-                                                alpha: 0.35,
-                                              ),
-                                              blurRadius: 10,
-                                            ),
-                                          ]
-                                        : null,
                                   ),
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(12),
@@ -832,20 +759,6 @@ class _SponsorDetailScreenState extends ConsumerState<SponsorDetailScreen> {
                                                           color: Colors.white,
                                                           width: 2,
                                                         ),
-                                                        boxShadow: [
-                                                          BoxShadow(
-                                                            color: Colors.black
-                                                                .withValues(
-                                                                  alpha: 0.35,
-                                                                ),
-                                                            blurRadius: 8,
-                                                            offset:
-                                                                const Offset(
-                                                                  0,
-                                                                  3,
-                                                                ),
-                                                          ),
-                                                        ],
                                                       ),
                                                       child: Center(
                                                         child: Icon(
@@ -947,13 +860,6 @@ class _SponsorDetailScreenState extends ConsumerState<SponsorDetailScreen> {
                                     decoration: BoxDecoration(
                                       color: ally,
                                       borderRadius: BorderRadius.circular(99),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: ally.withValues(alpha: 0.35),
-                                          blurRadius: 14,
-                                          offset: const Offset(0, 4),
-                                        ),
-                                      ],
                                     ),
                                     child: Center(
                                       child: Row(
@@ -1113,14 +1019,6 @@ class _SpotifyActionDeck extends ConsumerWidget {
             decoration: BoxDecoration(
               color: allyColor,
               borderRadius: BorderRadius.circular(99),
-              boxShadow: [
-                BoxShadow(
-                  color: allyColor.withValues(alpha: 0.45),
-                  blurRadius: 20,
-                  spreadRadius: 1,
-                  offset: const Offset(0, 6),
-                ),
-              ],
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1211,26 +1109,15 @@ class _BenefitSpotlightCard extends ConsumerWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            allyColor.withValues(alpha: 0.34),
-            brand.surface,
-          ],
+        color: Color.alphaBlend(
+          allyColor.withValues(alpha: 0.16),
+          brand.surface,
         ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(
           color: allyColor.withValues(alpha: 0.6),
           width: 1.2,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: allyColor.withValues(alpha: 0.16),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

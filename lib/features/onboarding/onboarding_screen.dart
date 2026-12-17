@@ -124,7 +124,6 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   Widget build(BuildContext context) {
     final brand = context.brand;
     final isLast = _page == _slides.length - 1;
-    final shift = _pageOffset * 28;
 
     return Scaffold(
       backgroundColor: brand.background,
@@ -133,46 +132,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
           // Resplandor ambiental tipo Spotify que reacciona al gesto parallax
           AnimatedBuilder(
             animation: _floatController,
-            builder: (context, _) => Stack(
-              children: [
-                Positioned(
-                  top: -130 + (18 * _floatController.value),
-                  right: -90 + shift,
-                  child: Container(
-                    width: 360,
-                    height: 360,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          BrandConfig.logoPink.withValues(alpha: 0.32),
-                          BrandConfig.logoViolet.withValues(alpha: 0.10),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  bottom: -150 - (14 * _floatController.value),
-                  left: -110 - (shift * 0.7),
-                  child: Container(
-                    width: 360,
-                    height: 360,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          BrandConfig.logoIndigo.withValues(alpha: 0.35),
-                          BrandConfig.logoViolet.withValues(alpha: 0.12),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+            builder: (context, _) => const SizedBox.shrink(),
           ),
           SafeArea(
             child: Column(
@@ -195,17 +155,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                   decoration: BoxDecoration(
                                     borderRadius: BorderRadius.circular(99),
                                     color: i <= _page
-                                        ? BrandConfig.logoViolet
+                                        ? brand.accent
                                         : Colors.white.withValues(alpha: 0.14),
-                                    boxShadow: i == _page
-                                        ? [
-                                            BoxShadow(
-                                              color: BrandConfig.logoViolet
-                                                  .withValues(alpha: 0.55),
-                                              blurRadius: 8,
-                                            ),
-                                          ]
-                                        : null,
                                   ),
                                 ),
                               ),
@@ -262,23 +213,15 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                               child: Column(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  // Emblema circular con doble halo y borde sutil
+                                  // Emblema circular plano con borde limpio
                                   Container(
                                     width: 144,
                                     height: 144,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      gradient: RadialGradient(
-                                        colors: [
-                                          BrandConfig.logoViolet.withValues(alpha: 0.28),
-                                          BrandConfig.logoIndigo.withValues(alpha: 0.08),
-                                          Colors.transparent,
-                                        ],
-                                      ),
+                                      color: brand.surface.withValues(alpha: 0.5),
                                       border: Border.all(
-                                        color: BrandConfig.logoViolet.withValues(
-                                          alpha: 0.35,
-                                        ),
+                                        color: brand.cardBorder,
                                       ),
                                     ),
                                     child: Center(
@@ -289,31 +232,15 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                                           shape: BoxShape.circle,
                                           color: brand.surface,
                                           border: Border.all(
-                                            color: BrandConfig.logoViolet.withValues(
+                                            color: brand.accent.withValues(
                                               alpha: 0.55,
                                             ),
                                           ),
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: BrandConfig.logoViolet.withValues(
-                                                alpha: 0.35,
-                                              ),
-                                              blurRadius: 28,
-                                            ),
-                                          ],
                                         ),
-                                        child: ShaderMask(
-                                          blendMode: BlendMode.srcIn,
-                                          shaderCallback: (bounds) => const LinearGradient(
-                                            colors: BrandConfig.logoGradientColors,
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                          ).createShader(bounds),
-                                          child: Icon(
-                                            slide.icon,
-                                            size: 40,
-                                            color: Colors.white,
-                                          ),
+                                        child: Icon(
+                                          slide.icon,
+                                          size: 40,
+                                          color: brand.accent,
                                         ),
                                       ),
                                     ),

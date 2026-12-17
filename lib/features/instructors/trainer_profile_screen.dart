@@ -69,14 +69,7 @@ class TrainerProfileScreen extends ConsumerWidget {
                     height: 116,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: BrandConfig.logoViolet, width: 2.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: BrandConfig.logoViolet.withValues(alpha: 0.35),
-                          blurRadius: 28,
-                          spreadRadius: 2,
-                        ),
-                      ],
+                      border: Border.all(color: brand.accent, width: 2.5),
                     ),
                     child: CoachAvatar(
                       avatar: trainer.avatar,
@@ -203,27 +196,12 @@ class TrainerProfileScreen extends ConsumerWidget {
                           Image.network(
                             'https://picsum.photos/seed/cf-class-${trainer.id}-$index/400/600',
                             fit: BoxFit.cover,
-                            errorBuilder: (_, _, _) => DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [brand.surface, brand.background],
-                                ),
-                              ),
+                            errorBuilder: (_, _, _) => ColoredBox(
+                              color: brand.surface,
                             ),
                           ),
-                          DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.bottomCenter,
-                                end: Alignment.topCenter,
-                                colors: [
-                                  Colors.black.withValues(alpha: 0.85),
-                                  Colors.transparent,
-                                ],
-                              ),
-                            ),
+                          ColoredBox(
+                            color: brand.background.withValues(alpha: 0.52),
                           ),
                           Positioned(
                             left: 12,

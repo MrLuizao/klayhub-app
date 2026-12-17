@@ -19,11 +19,7 @@ class CoverImage extends StatelessWidget {
     final brand = context.brand;
     final fallback = DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [brand.surface, brand.background],
-        ),
+        color: brand.surface,
       ),
       child: Center(child: Icon(icon, size: 40, color: brand.cardBorder)),
     );

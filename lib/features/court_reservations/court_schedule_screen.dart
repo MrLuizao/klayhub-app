@@ -8,6 +8,7 @@ import '../../core/firebase/api_client.dart';
 import '../../core/utils/haptics.dart';
 import '../../core/widgets/ambient_glow.dart';
 import '../../core/widgets/app_card.dart';
+import '../../core/widgets/cover_image.dart';
 import '../../core/widgets/destructive_confirm_dialog.dart';
 import '../../core/widgets/pressable_scale.dart';
 import '../../core/widgets/skeleton_box.dart';
@@ -35,7 +36,19 @@ class CourtScheduleScreen extends ConsumerStatefulWidget {
 class _CourtScheduleScreenState extends ConsumerState<CourtScheduleScreen> {
   late int _selectedDay;
 
-  static const _dayLabels = ['LUN', 'MAR', 'MIÉ', 'JUE', 'VIE', 'SÁB', 'DOM'];
+  String _dateOptionLabel(int index) {
+    final d = CourtBooking.cdmxNow().add(Duration(days: index));
+    const weekdays = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+    const months = [
+      'ene', 'feb', 'mar', 'abr', 'may', 'jun',
+      'jul', 'ago', 'sep', 'oct', 'nov', 'dic',
+    ];
+    final wd = weekdays[(d.weekday - 1).clamp(0, 6)];
+    final mo = months[(d.month - 1).clamp(0, 11)];
+    if (index == 0) return 'Hoy · $wd ${d.day} $mo';
+    if (index == 1) return 'Mañana · $wd ${d.day} $mo';
+    return '$wd ${d.day} $mo';
+  }
 
   @override
   void initState() {
@@ -61,11 +74,6 @@ class _CourtScheduleScreenState extends ConsumerState<CourtScheduleScreen> {
       Duration(days: _selectedDay.clamp(0, days - 1)),
     );
     return CourtBooking.dateKey(d);
-  }
-
-  (String, int) _dayFor(int offset) {
-    final date = CourtBooking.cdmxNow().add(Duration(days: offset));
-    return (_dayLabels[date.weekday - 1], date.day);
   }
 
   String _dayMonth(String date) =>
@@ -99,9 +107,11 @@ class _CourtScheduleScreenState extends ConsumerState<CourtScheduleScreen> {
           CustomScrollView(
             slivers: [
               SliverAppBar(
-                expandedHeight: 190,
                 pinned: true,
                 backgroundColor: brand.background,
+                surfaceTintColor: Colors.transparent,
+                elevation: 0,
+                scrolledUnderElevation: 0,
                 leading: Padding(
                   padding: const EdgeInsets.all(8),
                   child: PressableScale(
@@ -110,10 +120,8 @@ class _CourtScheduleScreenState extends ConsumerState<CourtScheduleScreen> {
                     child: Container(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.black.withValues(alpha: 0.35),
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.14),
-                        ),
+                        color: brand.surface,
+                        border: Border.all(color: brand.cardBorder),
                       ),
                       child: const Icon(
                         Icons.arrow_back_ios_new_rounded,
@@ -123,98 +131,116 @@ class _CourtScheduleScreenState extends ConsumerState<CourtScheduleScreen> {
                     ),
                   ),
                 ),
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          brand.accent.withValues(alpha: 0.35),
-                          brand.accent.withValues(alpha: 0.08),
-                          brand.background,
-                        ],
-                      ),
-                    ),
-                    padding: const EdgeInsets.fromLTRB(20, 80, 20, 18),
-                    alignment: Alignment.bottomLeft,
+                title: Text(
+                  court.name,
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: -0.3,
+                  ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 4),
+                  child: AppCard(
+                    padding: EdgeInsets.zero,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          court.name,
-                          style: const TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w900,
-                            height: 1.05,
-                            letterSpacing: -0.6,
-                            color: Colors.white,
+                        ClipRRect(
+                          borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(23),
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        if (branch != null)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 6),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
+                          child: SizedBox(
+                            height: 124,
+                            width: double.infinity,
+                            child: Stack(
+                              fit: StackFit.expand,
                               children: [
-                                Icon(
-                                  Icons.location_on_outlined,
-                                  size: 12,
-                                  color: Colors.white.withValues(alpha: 0.75),
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    branch.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.white.withValues(
-                                        alpha: 0.8,
-                                      ),
-                                    ),
+                                if (court.photoUrl.isNotEmpty)
+                                  CoverImage(
+                                    url: court.photoUrl,
+                                    icon: Icons.sports_tennis_rounded,
+                                  )
+                                else
+                                  Image.asset(
+                                    'assets/courts/court-1.jpg',
+                                    fit: BoxFit.cover,
                                   ),
+                                ColoredBox(
+                                  color: Colors.black.withValues(alpha: 0.22),
                                 ),
                               ],
                             ),
                           ),
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 6,
-                          children: [
-                            _HeaderChip(
-                              icon: Icons.sell_outlined,
-                              label:
-                                  '${_typeLabel(court.type)} · ${court.surface}',
-                            ),
-                            _HeaderChip(
-                              icon: Icons.attach_money_rounded,
-                              label: '${_formatMoney(court.pricePerHour)}/hora',
-                            ),
-                            _HeaderChip(
-                              icon: Icons.group_outlined,
-                              label: 'Hasta ${court.capacity}',
-                            ),
-                          ],
                         ),
-                        if (court.description.isNotEmpty) ...[
-                          const SizedBox(height: 8),
-                          Text(
-                            court.description,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w600,
-                              color: brand.textSecondary,
-                              height: 1.35,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
+                        Padding(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (branch != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.location_on_outlined,
+                                        size: 13,
+                                        color: brand.accent,
+                                      ),
+                                      const SizedBox(width: 5),
+                                      Expanded(
+                                        child: Text(
+                                          branch.name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.w700,
+                                            color: brand.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              Wrap(
+                                spacing: 8,
+                                runSpacing: 6,
+                                children: [
+                                  _HeaderChip(
+                                    icon: Icons.sell_outlined,
+                                    label:
+                                        '${_typeLabel(court.type)} · ${court.surface}',
+                                  ),
+                                  _HeaderChip(
+                                    icon: Icons.attach_money_rounded,
+                                    label:
+                                        '${_formatMoney(court.pricePerHour)}/hora',
+                                  ),
+                                  _HeaderChip(
+                                    icon: Icons.group_outlined,
+                                    label: 'Hasta ${court.capacity}',
+                                  ),
+                                ],
+                              ),
+                              if (court.description.isNotEmpty) ...[
+                                const SizedBox(height: 10),
+                                Text(
+                                  court.description,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: brand.textSecondary,
+                                    height: 1.35,
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                        ],
+                        ),
                       ],
                     ),
                   ),
@@ -222,35 +248,52 @@ class _CourtScheduleScreenState extends ConsumerState<CourtScheduleScreen> {
               ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 18),
-                  child: SizedBox(
-                    height: 52,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      itemCount: days,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, index) {
-                        if (index >= _dayLabels.length) {
-                          // Ventana > 7 días: chips extra con fecha corta.
-                          final d = CourtBooking.cdmxNow().add(
-                            Duration(days: index),
-                          );
-                          return _dayChip(
-                            label: '${d.day}/${d.month}',
-                            sub: _weekdayShort(d.weekday),
-                            selected: index == _selectedDay,
-                            onTap: () => _selectDay(index),
-                          );
-                        }
-                        final day = _dayFor(index);
-                        return _dayChip(
-                          label: '${day.$2}',
-                          sub: day.$1,
-                          selected: index == _selectedDay,
-                          onTap: () => _selectDay(index),
-                        );
-                      },
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: brand.surface,
+                      borderRadius: BorderRadius.circular(14),
+                      border: Border.all(color: brand.cardBorder),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<int>(
+                        value: _selectedDay.clamp(0, days - 1),
+                        isExpanded: true,
+                        dropdownColor: brand.surface,
+                        icon: Icon(
+                          Icons.keyboard_arrow_down_rounded,
+                          color: brand.accent,
+                        ),
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: brand.textPrimary,
+                        ),
+                        onChanged: (val) {
+                          if (val != null) _selectDay(val);
+                        },
+                        items: [
+                          for (var i = 0; i < days; i++)
+                            DropdownMenuItem<int>(
+                              value: i,
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.calendar_today_rounded,
+                                    size: 15,
+                                    color: brand.accent,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Text(_dateOptionLabel(i)),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -332,6 +375,66 @@ class _CourtScheduleScreenState extends ConsumerState<CourtScheduleScreen> {
                       ),
                     );
                   }
+                  final visibleSlots = resp.slots.where((s) {
+                    final key = '${court.id}|$_selectedDate|${s.time}';
+                    final mine = myByKey.containsKey(key);
+                    return mine || s.reason != 'past';
+                  }).toList();
+
+                  if (visibleSlots.isEmpty) {
+                    return SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+                        child: AppCard(
+                          child: Column(
+                            children: [
+                              Icon(
+                                Icons.schedule_rounded,
+                                color: brand.accent,
+                                size: 30,
+                              ),
+                              const SizedBox(height: 10),
+                              Text(
+                                'Ya pasaron los horarios de hoy',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'Selecciona mañana para ver los horarios disponibles.',
+                                style: Theme.of(context).textTheme.bodySmall,
+                                textAlign: TextAlign.center,
+                              ),
+                              if (days > 1 && _selectedDay == 0) ...[
+                                const SizedBox(height: 14),
+                                PressableScale(
+                                  onTap: () => setState(() => _selectedDay = 1),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 18,
+                                      vertical: 10,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: brand.accent,
+                                      borderRadius: BorderRadius.circular(99),
+                                    ),
+                                    child: Text(
+                                      'Ver horarios de mañana',
+                                      style: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: FontWeight.w900,
+                                        color: brand.background,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+
                   return SliverPadding(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 140),
                     sliver: SliverGrid(
@@ -343,7 +446,7 @@ class _CourtScheduleScreenState extends ConsumerState<CourtScheduleScreen> {
                             childAspectRatio: 1.35,
                           ),
                       delegate: SliverChildBuilderDelegate((context, index) {
-                        final slot = resp.slots[index];
+                        final slot = visibleSlots[index];
                         final key = '${court.id}|$_selectedDate|${slot.time}';
                         final booking = myByKey[key];
                         final mine = booking != null;
@@ -356,7 +459,7 @@ class _CourtScheduleScreenState extends ConsumerState<CourtScheduleScreen> {
                               ? () => _onSlotTap(slot, booking)
                               : null,
                         );
-                      }, childCount: resp.slots.length),
+                      }, childCount: visibleSlots.length),
                     ),
                   );
                 },
@@ -374,76 +477,7 @@ class _CourtScheduleScreenState extends ConsumerState<CourtScheduleScreen> {
     setState(() => _selectedDay = index);
   }
 
-  String _weekdayShort(int weekday) => switch (weekday) {
-    1 => 'LUN',
-    2 => 'MAR',
-    3 => 'MIÉ',
-    4 => 'JUE',
-    5 => 'VIE',
-    6 => 'SÁB',
-    _ => 'DOM',
-  };
-
   String _typeLabel(String type) => type == 'outdoor' ? 'Exterior' : 'Techada';
-
-  Widget _dayChip({
-    required String label,
-    required String sub,
-    required bool selected,
-    required VoidCallback onTap,
-  }) {
-    final brand = context.brand;
-    return PressableScale(
-      onTap: onTap,
-      enableHaptic: false,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        curve: Curves.easeOutCubic,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-        decoration: BoxDecoration(
-          color: selected ? brand.accent : brand.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: selected ? brand.accent : brand.cardBorder),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: brand.accent.withValues(alpha: 0.3),
-                    blurRadius: 12,
-                    offset: const Offset(0, 3),
-                  ),
-                ]
-              : null,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(
-              sub,
-              style: TextStyle(
-                fontSize: 9,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.8,
-                color: selected
-                    ? brand.readableOn(brand.accent)
-                    : brand.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w900,
-                color: selected
-                    ? brand.readableOn(brand.accent)
-                    : brand.textPrimary,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 
   Future<void> _onSlotTap(CourtSlot slot, CourtBooking? booking) async {
     if (booking != null && !booking.isPendingPayment) {
@@ -979,18 +1013,7 @@ class _BookingSheetState extends ConsumerState<_BookingSheet> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(99),
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [brand.accent, brand.accentDark],
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: brand.accent.withValues(alpha: 0.28),
-                      blurRadius: 20,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+                  color: brand.accent,
                 ),
                 child: _busy
                     ? SizedBox(

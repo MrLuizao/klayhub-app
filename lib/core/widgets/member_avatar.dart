@@ -87,11 +87,7 @@ class MemberAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: borderRadius == null ? BoxShape.circle : BoxShape.rectangle,
         borderRadius: borderRadius,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: spec.colors,
-        ),
+        color: spec.colors.first,
       ),
       child: Center(
         child: Icon(

@@ -25,9 +25,6 @@ class RegistrationScreen extends ConsumerStatefulWidget {
 }
 
 class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
-  static const _indigo = Color(0xFF6D5DF1);
-  static const _violet = Color(0xFF8B5CF6);
-  static const _pink = Color(0xFFEC4899);
 
   /// Proveedor en vuelo ('google' | 'apple' | null) — solo ese botón
   /// morfa a loader; el otro se atenúa.
@@ -100,105 +97,34 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
       backgroundColor: brand.background,
       body: Stack(
         children: [
-          Positioned(
-            top: -140,
-            right: -110,
-            child: Container(
-              width: 340,
-              height: 340,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    _indigo.withValues(alpha: 0.28),
-                    _violet.withValues(alpha: 0.08),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -150,
-            left: -120,
-            child: Container(
-              width: 340,
-              height: 340,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    _pink.withValues(alpha: 0.28),
-                    _violet.withValues(alpha: 0.08),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            ),
-          ),
           SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 children: [
                   const Spacer(),
-                  Stack(
-                        alignment: Alignment.center,
+                  Row(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          Container(
-                            width: 180,
-                            height: 90,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(99),
-                              gradient: RadialGradient(
-                                colors: [
-                                  _indigo.withValues(alpha: 0.28),
-                                  _pink.withValues(alpha: 0.10),
-                                  Colors.transparent,
-                                ],
-                              ),
+                          const Text(
+                            'PUNTO 30',
+                            style: TextStyle(
+                              fontSize: 40,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -1.2,
+                              height: 1.0,
+                              color: Colors.white,
                             ),
                           ),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Text(
-                                'KLAY',
-                                style: TextStyle(
-                                  fontSize: 40,
-                                  fontWeight: FontWeight.w900,
-                                  letterSpacing: -1.2,
-                                  height: 1.0,
-                                  color: Colors.white,
-                                ),
-                              ),
-                              ShaderMask(
-                                blendMode: BlendMode.srcIn,
-                                shaderCallback: (bounds) =>
-                                    const LinearGradient(
-                                      colors: [_indigo, _violet, _pink],
-                                      begin: Alignment.centerLeft,
-                                      end: Alignment.centerRight,
-                                    ).createShader(
-                                      Rect.fromLTWH(
-                                        0,
-                                        0,
-                                        bounds.width,
-                                        bounds.height,
-                                      ),
-                                    ),
-                                child: const Text(
-                                  'CLUB',
-                                  style: TextStyle(
-                                    fontSize: 40,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -1.2,
-                                    height: 1.0,
-                                    color: Colors.white,
-                                  ),
-                                ),
-                              ),
-                            ],
+                          Text(
+                            'CLUB',
+                            style: TextStyle(
+                              fontSize: 40,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -1.2,
+                              height: 1.0,
+                              color: brand.accent,
+                            ),
                           ),
                         ],
                       )
@@ -225,7 +151,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                       .slideY(begin: 0.2, end: 0, curve: Curves.easeOutCubic),
                   const SizedBox(height: 8),
                   Text(
-                    'Únete a KLAY CLUB y entrena sin límites',
+                    'Únete a Punto 30 y juega sin límites',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w500,
@@ -328,7 +254,7 @@ class _RegistrationScreenState extends ConsumerState<RegistrationScreen> {
                     ).animate(delay: 580.ms).fadeIn(duration: 320.ms),
                   const SizedBox(height: 8),
                   Text(
-                    'Al continuar aceptas los Términos y Condiciones\ny la Política de Privacidad de KLAY CLUB.',
+                    'Al continuar aceptas los Términos y Condiciones\ny la Política de Privacidad de Punto 30.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 10,

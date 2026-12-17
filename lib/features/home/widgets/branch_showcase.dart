@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -6,14 +7,16 @@ import '../../../core/branding/brand.dart';
 import '../../../core/utils/haptics.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/badge_chip.dart';
+import '../../../core/widgets/capacity_ring.dart';
+import '../../../core/widgets/cover_image.dart';
 import '../../../core/widgets/pressable_scale.dart';
 import '../../../data/models/branch.dart';
 import '../../shell/bottom_nav_provider.dart';
 import '../providers/branch_providers.dart';
 
-/// Card "Tu sede" del Home — la sede es parte del valor comercial del
-/// club aunque en fase A haya una sola. Tap → sheet con dirección,
-/// horario, estado y "Cómo llegar".
+/// Card del club en el Home — réplica de la card de RIR-HUB con foto,
+/// aforo actual en vivo, ring de porcentaje y badge EN VIVO / CERRADA.
+/// Tap → sheet con dirección, horario, estado y "Cómo llegar".
 class BranchShowcaseCard extends ConsumerWidget {
   const BranchShowcaseCard({super.key});
 
@@ -22,190 +25,160 @@ class BranchShowcaseCard extends ConsumerWidget {
     final branch = ref.watch(activeBranchProvider);
     if (branch == null) return const SizedBox.shrink();
     final brand = context.brand;
+    final ratio = branch.occupancy;
+    final statusColor = branch.isOpen
+        ? brand.occupancyLow
+        : brand.occupancyHigh;
 
-    return PressableScale(
+    return AppCard(
+      padding: EdgeInsets.zero,
       onTap: () {
         AppHaptics.light();
         BranchDetailSheet.show(context, branch);
       },
-      pressedScale: 0.975,
-      child: AppCard(
-        padding: EdgeInsets.zero,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+      child: SizedBox(
+        height: 158,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            // Foto de la sede (si el B2B cargó image_url) sobre halo de marca.
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(23),
-              ),
-              child: SizedBox(
-                height: 110,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (branch.imageUrl != null && branch.imageUrl!.isNotEmpty)
-                      Image.network(
-                        branch.imageUrl!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, _, _) => const _BranchFallback(),
-                      )
-                    else
-                      const _BranchFallback(),
-                    // Legibilidad + badge de estado.
-                    DecoratedBox(
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.black.withValues(alpha: 0.05),
-                            Colors.black.withValues(alpha: 0.55),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Positioned(
-                      left: 14,
-                      bottom: 12,
-                      child: BadgeChip(
-                        label: branch.isOpen ? 'ABIERTA' : 'CERRADA',
-                        color: branch.isOpen
-                            ? brand.occupancyLow
-                            : brand.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            CoverImage(
+              url: branch.imageUrl,
+              icon: Icons.sports_tennis_rounded,
             ),
-            Padding(
-              padding: const EdgeInsets.all(16),
+            ColoredBox(
+              color: Colors.black.withValues(alpha: 0.45),
+            ),
+            Positioned(
+              left: 16,
+              top: 16,
+              right: 16,
               child: Row(
                 children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          branch.name,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                            color: brand.textPrimary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        if (branch.address != null &&
-                            branch.address!.isNotEmpty)
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.place_outlined,
-                                size: 13,
-                                color: brand.textSecondary,
-                              ),
-                              const SizedBox(width: 4),
-                              Expanded(
-                                child: Text(
-                                  branch.address!,
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w600,
-                                    color: brand.textSecondary,
-                                  ),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                              ),
-                            ],
-                          ),
-                        if (branch.hoursLabel.isNotEmpty) ...[
-                          const SizedBox(height: 3),
-                          Row(
-                            children: [
-                              Icon(
-                                Icons.schedule_rounded,
-                                size: 13,
-                                color: brand.textSecondary,
-                              ),
-                              const SizedBox(width: 4),
-                              Text(
-                                'Horario ${branch.hoursLabel}',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: brand.textSecondary,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(99),
-                      color: brand.accent.withValues(alpha: 0.12),
-                      border: Border.all(
-                        color: brand.accent.withValues(alpha: 0.35),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 6,
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.sports_tennis_rounded,
-                          size: 13,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.75),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        branch.name,
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
                           color: brand.accent,
+                          height: 1.05,
+                          letterSpacing: -0.3,
                         ),
-                        const SizedBox(width: 4),
-                        Text(
-                          'VER CANCHAS',
-                          style: TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: 0.6,
-                            color: brand.accent,
-                          ),
-                        ),
-                      ],
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
-            if (branch.maxCapacity > 0)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            Positioned(
+              right: 14,
+              bottom: 14,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.78),
+                  borderRadius: BorderRadius.circular(99),
+                  border: Border.all(color: statusColor.withValues(alpha: 0.65)),
+                ),
                 child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.people_outline_rounded,
-                      size: 15,
-                      color: brand.accent,
-                    ),
-                    const SizedBox(width: 7),
+                    _LivePulseDot(color: statusColor, active: branch.isOpen),
+                    const SizedBox(width: 6),
                     Text(
-                      'Aforo en vivo · ${branch.currentCapacity}/${branch.maxCapacity}',
+                      branch.isOpen ? 'EN VIVO' : 'CERRADA',
                       style: TextStyle(
-                        color: brand.textSecondary,
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 10,
+                        fontWeight: FontWeight.w900,
+                        letterSpacing: 0.8,
+                        color: statusColor,
                       ),
                     ),
                   ],
                 ),
               ),
+            ),
+            Positioned(
+              left: 16,
+              bottom: 14,
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.75),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          'AFORO ACTUAL',
+                          style: TextStyle(
+                            fontSize: 7,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.2,
+                            color: Colors.white.withValues(alpha: 0.6),
+                          ),
+                        ),
+                        TweenAnimationBuilder<double>(
+                          tween: Tween<double>(
+                            end: branch.currentCapacity.toDouble(),
+                          ),
+                          duration: const Duration(milliseconds: 700),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, val, _) => Text(
+                            '${val.round()}/${branch.maxCapacity} cupos',
+                            style: const TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.black.withValues(alpha: 0.45),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.14),
+                      ),
+                    ),
+                    child: Center(
+                      child: CapacityRing(
+                        value: ratio,
+                        size: 38,
+                        strokeWidth: 4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -213,35 +186,51 @@ class BranchShowcaseCard extends ConsumerWidget {
   }
 }
 
-class _BranchFallback extends StatelessWidget {
-  const _BranchFallback();
+class _LivePulseDot extends StatelessWidget {
+  const _LivePulseDot({required this.color, required this.active});
+
+  final Color color;
+  final bool active;
 
   @override
   Widget build(BuildContext context) {
-    final brand = context.brand;
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            brand.accent.withValues(alpha: 0.4),
-            brand.accentDark.withValues(alpha: 0.2),
-          ],
-        ),
-      ),
-      child: Center(
-        child: Icon(
-          Icons.location_city_rounded,
-          size: 44,
-          color: brand.accent.withValues(alpha: 0.7),
-        ),
+    if (!active) {
+      return Icon(Icons.circle, size: 7, color: color);
+    }
+    return SizedBox(
+      width: 11,
+      height: 11,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Container(
+            width: 11,
+            height: 11,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: color.withValues(alpha: 0.45),
+            ),
+          )
+              .animate(onPlay: (c) => c.repeat())
+              .scale(
+                begin: const Offset(0.5, 0.5),
+                end: const Offset(1.5, 1.5),
+                duration: 1400.ms,
+                curve: Curves.easeOut,
+              )
+              .fadeOut(duration: 1400.ms),
+          Container(
+            width: 6.5,
+            height: 6.5,
+            decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// Sheet de detalle de la sede — dirección, horario, estado y acceso
+/// Sheet de detalle del club — dirección, horario, estado y acceso
 /// directo a Maps cuando hay coordenadas.
 class BranchDetailSheet extends StatelessWidget {
   const BranchDetailSheet({super.key, required this.branch});
@@ -344,13 +333,11 @@ class BranchDetailSheet extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
-                      gradient: LinearGradient(
-                        colors: [brand.accent, brand.accentDark],
-                      ),
+                      color: brand.accent,
                     ),
                     child: Center(
                       child: Text(
-                        'VER CANCHAS DE ESTA SEDE',
+                        'VER CANCHAS DISPONIBLES',
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w900,

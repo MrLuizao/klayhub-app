@@ -22,8 +22,11 @@
   - `users/{id}.weekly_goal`: Meta semanal (entre 2 y 6 días).
 
 ## UI / UX
-- **Tema**: Dark mode predominante con colores de marca obtenidos de `/config/brand` (white-label).
+- **Tema**: Dark mode predominante con paleta **Punto 30** (`#080C23` fondo, `#111737` superficie, `#1E22AA` azul club, `#B1D600` verde pelota).
+- **Prohibido efectos sombreados (`BoxShadow`, `elevation > 0`):** nunca usar `BoxShadow` ni sombras en botones, tarjetas, modales o avatares. Usar bordes limpios (`Border.all(color: brand.cardBorder)`) para jerarquía visual.
+- **Prohibido flechas en botones de acción (`arrow_forward`, `chevron_right`):** los botones y CTAs deben ser limpios (solo icono principal + texto), nunca agregar flechas al final.
+- **Degradados desactivados por defecto:** usar colores sólidos planos del tema (`brand.accent`, `brand.accentDark`, `brand.surface`, `brand.background`). Solo se habilitan vía `BrandConfig.useGradients = true` cuando un cliente lo solicite explícitamente.
 - **Idioma**: Español (México) para todos los textos de la interfaz.
 - **Avatares**:
-  - Socio: Usar `MemberAvatar` (`core/widgets/member_avatar.dart`), icono lucide + gradiente. No se usa `photo_url`.
+  - Socio: Usar `MemberAvatar` (`core/widgets/member_avatar.dart`), icono lucide + color sólido. No se usa `photo_url`.
   - Coach: Usar `CoachAvatar` (`core/widgets/coach_avatar.dart`), SVG local en `assets/avatars/coaches/`.

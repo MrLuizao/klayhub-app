@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart' hide EmailAuthProvider;
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/branding/brand.dart';
@@ -26,7 +27,7 @@ class MembersApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'KLAY CLUB',
+      title: 'Punto 30',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.fromBrand(klayClub),
       home: const RootGate(),
@@ -136,75 +137,19 @@ class _RootGateState extends State<RootGate> {
 class _LuxurySplashView extends StatelessWidget {
   const _LuxurySplashView({super.key});
 
-  static const _indigo = Color(0xFF6D5DF1);
-  static const _violet = Color(0xFF8B5CF6);
-  static const _pink = Color(0xFFEC4899);
-
   @override
   Widget build(BuildContext context) {
     final brand = context.brand;
     return Scaffold(
-      backgroundColor: brand.background,
+      backgroundColor: brand.accentDark,
       body: SizedBox.expand(
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Container(
-              width: 320,
-              height: 320,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    _indigo.withValues(alpha: 0.26),
-                    _violet.withValues(alpha: 0.12),
-                    _pink.withValues(alpha: 0.05),
-                    Colors.transparent,
-                  ],
-                ),
-              ),
-            )
-                .animate(onPlay: (c) => c.repeat(reverse: true))
-                .scale(
-                  begin: const Offset(0.88, 0.88),
-                  end: const Offset(1.14, 1.14),
-                  duration: 900.ms,
-                  curve: Curves.easeInOut,
-                ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text(
-                  'KLAY',
-                  style: TextStyle(
-                    fontSize: 42,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -1.2,
-                    height: 1.0,
-                    color: Colors.white,
-                  ),
-                ),
-                ShaderMask(
-                  blendMode: BlendMode.srcIn,
-                  shaderCallback: (bounds) => const LinearGradient(
-                    colors: [_indigo, _violet, _pink],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ).createShader(
-                    Rect.fromLTWH(0, 0, bounds.width, bounds.height),
-                  ),
-                  child: const Text(
-                    'CLUB',
-                    style: TextStyle(
-                      fontSize: 42,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -1.2,
-                      height: 1.0,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
+            SvgPicture.asset(
+              'assets/branding/punto30-logo-horizontal.svg',
+              width: 220,
+              fit: BoxFit.contain,
             )
                 .animate()
                 .scale(

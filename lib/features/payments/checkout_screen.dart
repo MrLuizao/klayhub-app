@@ -144,26 +144,15 @@ class _MembershipCheckoutScreenState
                     height: 96,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          BrandConfig.logoIndigo.withValues(alpha: 0.35),
-                          BrandConfig.logoPink.withValues(alpha: 0.12),
-                          Colors.transparent,
-                        ],
+                      color: brand.accent.withValues(alpha: 0.14),
+                      border: Border.all(
+                        color: brand.accent.withValues(alpha: 0.35),
                       ),
                     ),
-                    child: ShaderMask(
-                      blendMode: BlendMode.srcIn,
-                      shaderCallback: (bounds) => const LinearGradient(
-                        colors: BrandConfig.logoGradientColors,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ).createShader(bounds),
-                      child: const Icon(
-                        Icons.check_circle_rounded,
-                        size: 72,
-                        color: Colors.white,
-                      ),
+                    child: Icon(
+                      Icons.check_circle_rounded,
+                      size: 64,
+                      color: brand.accent,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -472,15 +461,6 @@ class _PlanCard extends StatelessWidget {
                   : brand.cardBorder,
               width: selected ? 1.6 : 1,
             ),
-            boxShadow: selected
-                ? [
-                    BoxShadow(
-                      color: brand.accent.withValues(alpha: 0.14),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]
-                : null,
           ),
           child: Row(
             children: [
