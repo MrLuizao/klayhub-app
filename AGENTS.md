@@ -1,4 +1,4 @@
-# KLAY CLUB — App del cliente (Flutter)
+# Punto 30 — App del cliente (Flutter)
 
 Flutter + Riverpod + Firebase (Auth, Firestore, FCM) + Stripe.
 Es la app del cliente del club deportivo — **nunca escribe colecciones críticas**
@@ -48,11 +48,7 @@ flutter run       # ejecutar la app en emulador o dispositivo
   agenda de slots + pago), `instructors`, `sponsors` (aliados/patrocinadores),
   `promotions`, `rewards`, `profile`, `checkin` (activo), `payments` (legado),
   `auth`, `onboarding`, `metrics`, `sponsor_detail`, `support`, `shell`
-- Bottom nav (`shell/main_shell.dart`): 0 Inicio · 1 Reservar · 2 Instructores
-  · 3 Patrocinadores — son **4 tabs**. El Perfil NO es tab; se abre tocando
-  el avatar del header del Home (push → `profile_screen` como modal).
-  Promociones y Recompensas se abren como pantallas empujadas (desde
-  Perfil → Cuenta, o por push `target: 'promos'` / `type: 'loyalty'`).
+- Bottom nav (`shell/main_shell.dart`): **5 tabs**: `0 Inicio` · `1 Reservar` · `2 Clases` · `3 Aliados` · `4 Premios`. El Perfil se abre tocando el avatar del header del Home (push → `profile_screen`). Promociones y cupones de aliados viven en `Aliados` (`allies_screen.dart`), y **Mis reservas** (`MyCourtBookingsSection`) vive en `ProfileScreen`.
 
 ## Flujos clave
 
@@ -70,31 +66,41 @@ single-use).
 - Si no le llega el código, recepción lo regenera desde el detalle del
   socio en el B2B. Sin vínculo no ve datos del gym.
 
-### Sede del club (flujo por sede)
+### Sede del club (sede única Punto 30 · Metepec)
 
-En fase B el club puede tener varias sedes; la sede activa aparece en la app:
+Actualmente opera **1 sede única** (`branches/metepec`, **Punto 30 · Metepec**) con **3 canchas** (`Cancha Central`, `Cancha Norte`, `Cancha Sur`):
 
 - `branchesProvider` — stream Firestore `branches` (read público para
   autenticados). `Branch.hoursLabel` deriva el horario de
-  `open_minutes`/`close_minutes` (cae a `schedule` legacy).
-- `activeBranchProvider` — sede efectiva: `selectedBranchIdProvider`
-  (SharedPreferences `selected_branch_id`) → `member.branchId` → primera.
-- `visibleCourtsProvider` — canchas de la sede activa; el fallback legacy
-  que muestra todas solo aplica si el club tiene una única sede.
-- UI: `BranchShowcaseCard` en Home (foto, dirección, horario, estado
-  ABIERTA/CERRADA → `BranchDetailSheet` con "Cómo llegar" vía
-  url_launcher/Maps), chips de sede + filtro en `CourtsScreen`, nombre
-  de sede en `CourtScheduleScreen` y en las tarjetas de reserva del Home
-  (`CourtBooking.branchId`).
-- El selector cambia el filtro; topics FCM `branch_{id}` siguen la
-  sede de registro `member.branchId`, no la preferencia de exploración.
+  `open_minutes`/`close_minutes`.
+- `activeBranchProvider` — sede efectiva (`selectedBranchIdProvider` →
+  `member.branchId` → primera).
+- `visibleCourtsProvider` — canchas de la sede activa.
+- Los topics FCM `branch_{id}` siguen la sede de registro `member.branchId`.
 
-### Home
+### Home (`home_screen.dart`)
 
-`home_screen.dart` — CTA "¿Juegas hoy?" → tab Reservar, sección
-**Mis reservas** (`myCourtBookingsProvider`: confirmed + pending_payment,
-con cancelar inline), carrusel de patrocinadores y fila de instructores
-(seguidos o sugerencias), pase QR y aforo en vivo. Sin clases.
+Diseño minimalista plano inspirado en Spotify:
+- `HomeHeader` (avatar → `ProfileScreen`, saludo, campana → `SupportChatScreen`).
+- Acciones principales: **Pase QR** (`CheckInSheet`) y **Reservar** (tab 1), con ícono después del texto, sin flechas ni sombras.
+- Bloque **Aforo en vivo** + **Club abierto** (tarjetas planas no clickeables) + **Historias de canchas** (`CourtStoryViewer`, video vertical tipo TikTok/Spotify).
+- **Patrocinadores** (`SponsorCarousel`): máximo 3 aliados con `placement: 'carousel'` (tarjetas planas `18px`, sin blur ni flechas).
+- **Racha semanal** (`WeeklySummarySection`): progreso minimalista hacia la meta semanal.
+
+### Reservar (`courts_screen.dart` + `court_schedule_screen.dart`)
+
+- Chips de filtro superiores (`Todas`, `Techadas`, `Exteriores`) + botón de cambio de vista lista (`_CourtCard`) / cuadrícula (`_CourtGridCard`).
+- `CourtScheduleScreen` con selector de fecha en combo compacto, imagen de cancha y rejilla de horarios.
+
+### Clases (`instructors_screen.dart` + `class_detail_screen.dart`)
+
+- Chips de filtro (`Todas`, `Grupales`, `Particulares`, `Clinics`), 6 bloques de clases con detalle (`ClassDetailScreen`), historias (`ClassStoryViewer`) y coaches con `CoachAvatar` redondo.
+
+### Aliados y cupones (`allies_screen.dart`)
+
+- Banner **Anuncia tu marca aquí** (`_AdSpacesSheet`).
+- **NUESTROS ALIADOS** con chips de filtro (`Todos`, `Alimentos`, `Deporte`, `Bienestar`, `Servicios`) y botón lista (`_AllyCard`) / cuadrícula (`_AllyGridCard`); incluye los 3 aliados del carrusel + aliados de directorio (`placement: 'list'`).
+- **Cupones** (`CouponCard` sin desbordes ni bordes de acento + `_EmptySectionCard` cuando no hay cupones generados).
 
 ### Reservas de canchas — por slot de hora
 
@@ -159,10 +165,8 @@ con cancelar inline), carrusel de patrocinadores y fila de instructores
 
 ### Perfil y ajustes
 
-- `profile_screen.dart` — se abre al tocar el avatar del HomeHeader
-  (no es tab del bottom nav). Muestra reservas activas y menú
-  Cuenta (promociones, recompensas, soporte, notificaciones, legal,
-  logout). Sin sección de membresía — padel cobra por reserva.
+- `profile_screen.dart` — se abre al tocar el avatar del HomeHeader.
+  Incluye **Mis reservas** (`MyCourtBookingsSection`, con cancelar inline y acceso al horario de la cancha) y el menú **Cuenta** (ayuda y soporte, notificaciones, legal, logout). Sin sección de membresía — padel cobra por reserva.
 - **Notificaciones**: los toggles viven en
   `features/profile/settings_screen.dart` ("Ajustes") — accesible desde
   Perfil → Cuenta → "Notificaciones". Mantenerlos fuera de la vista
@@ -214,31 +218,23 @@ con cancelar inline), carrusel de patrocinadores y fila de instructores
   chat (también en cold start). Campanita del HomeHeader =
   `supportStateProvider` (unread de `unread_member`), tap abre el chat.
 
-## Estética Luxury (estilo Spotify) y Micro-interacciones
+## Sistema de Diseño Minimalista (Punto 30 · estilo Spotify)
 
-Toda nueva pantalla, modal o componente en la app **debe mantener el estándar visual y táctil de lujo (inspirado en Spotify)** implementado en el sistema de diseño:
+Toda nueva pantalla, modal o componente en la app **debe mantener el sistema visual minimalista actual**:
 
-1. **Luz ambiental superior (Ambient Radial Glow)**:
-   - Las pantallas principales (`HomeScreen`, `CourtsScreen`, `CourtScheduleScreen`, `InstructorsScreen`, `AlliesScreen`, `PromotionsScreen`, `RewardsScreen`, `ProfileScreen`) envuelven su contenido en un `Stack` con un `RadialGradient` superior (`brand.accent` con `alpha: 0.14–0.22` hacia transparente).
+1. **Paleta y tema plano (`lib/core/branding/brands.dart`)**:
+   - Fondo `#080C23` (`brand.background`), superficie `#111737` (`brand.surface`), borde `#232C5C` (`brand.cardBorder`), azul club `#1E22AA` (`brand.accentDark`) y verde pelota `#B1D600` (`brand.accent`).
+   - **Cero sombras (`BoxShadow`, `elevation > 0`)**, **cero degradados por defecto** (`BrandConfig.useGradients = false`) y **cero flechas en botones o tarjetas**.
+   - **Tarjetas estándar**: `brand.surface`, `BorderRadius.circular(18)`, `Border.all(color: brand.cardBorder)`.
 2. **Física táctil universal (`PressableScale` + `AppHaptics`)**:
-   - **Nunca usar `GestureDetector` plano sin feedback visual** en tarjetas, píldoras, botones o chips interactivos. Envolver siempre en `PressableScale` (`lib/core/widgets/pressable_scale.dart`), que aplica compresión elástica (`Curves.easeOutCubic` / `Curves.elasticOut`).
-   - **Regla de Vibraciones Hápticas**: `PressableScale` tiene `enableHaptic: false` por defecto — **NO usar vibración háptica en navegaciones hacia atrás ni en navegaciones hacia adelante genéricas** (con **excepción del tap en tarjetas de Patrocinadores / Club de beneficios y cupones**, que sí llevan `enableHaptic: true` / `AppHaptics`). Reservar las vibraciones exclusivamente para **recompensas importantes y acciones de valor** (tap en patrocinadores/beneficios, canje de recompensas y cupones, cumplimiento de meta semanal, marcar cancha favorita ❤️, seguir/dejar de seguir instructor, abrir pase QR, confirmar pago y confirmar cierre de sesión).
-3. **Jerarquía de respuestas hápticas (`lib/core/utils/haptics.dart`)**:
-   - `AppHaptics.light()` / `enableHaptic: true`: Tap en tarjetas de Patrocinadores (`SponsorCarousel`, `_AllyCard`, `CouponCard`).
-   - `AppHaptics.selection()`: Ajuste de meta semanal (`2–6`), copiar códigos de recompensa o cupón al portapapeles.
-   - `AppHaptics.medium()`: Acciones de valor (canjear beneficio/recompensa, abrir pase QR `CheckInSheet` / `CouponQrSheet`, marcar cancha favorita, seguir instructor, reservar cancha).
-   - `AppHaptics.heavy()`: Éxito de vinculación/check-in (`AuthSuccessScreen`), pago completado, canje de recompensa confirmado, confirmación de cierre de sesión, o error con sacudida horizontal (`ClaimMemberScreen`).
-4. **Bottom Navigation (`MainShell` + `MainBottomBar`)**:
-   - Barra fija de 4 tabs con cristal esmerilado (`ClipRRect` + `BackdropFilter(ImageFilter.blur(sigmaX: 18, sigmaY: 18))` + superficie translúcida `alpha: 0.92`).
-   - Íconos `outlined` en reposo que transicionan a `filled` al activarse con escala elástica (sin rayita inferior bajo el texto y **sin vibración háptica al cambiar de tab**).
-   - Transición suave entre pestañas (`FadeTransition` + `SlideTransition` sutil).
-5. **Indicadores vivos y contadores animados**:
-   - **Pulso en vivo**: Las canchas disponibles (`CourtCard`) y el estado activo del QR (`CheckInSheet`) muestran un punto con halo respiratorio (`AnimationController` en repeat reverse).
-   - **Contadores numéricos (`TweenAnimationBuilder`)**: El saldo de puntos (`RewardsScreen`) y contadores de reservas animan su conteo progresivo y destellan cuando suben.
-6. **Launch, Onboarding y Vinculación (`ClaimMemberScreen`)**:
-   - `GymApp` presenta un `_LuxurySplashView` (~720ms) con emblema respirando y pulso háptico antes de revelar `Home` u `Onboarding` con `AnimatedSwitcher`.
-   - `OnboardingScreen` usa `PageView` deslizable con barras de progreso superiores tipo *Story* y fondo con halo en paralaje.
-   - `ClaimMemberScreen` usa **6 casillas individuales táctiles** para el `claim_pin` con glow en foco, auto-avance, soporte de pegado de 6 dígitos, auto-submit al 6º dígito y sacudida horizontal (`shake`) + `AppHaptics.heavy()` si el código falla.
+   - Envolver tarjetas, píldoras y chips interactivos en `PressableScale`.
+   - **Regla de Vibraciones Hápticas**: reservar `AppHaptics` para acciones de valor (tap en aliados/cupones, canje de recompensas, abrir pase QR, confirmar pago, cancelar reserva y cerrar sesión).
+3. **Bottom Navigation (`MainShell` + `MainBottomBar`)**:
+   - Barra fija de 5 tabs (`Inicio`, `Reservar` con `event_available`, `Clases` con `sports_tennis`, `Aliados` con `handshake`, `Premios` con `emoji_events`).
+   - Íconos `outlined` en reposo → `rounded` al activarse, sin sombras ni vibración háptica al cambiar de tab.
+4. **Launch (`_LuxurySplashView` en `app.dart`)**:
+   - Fondo sólido `#1E22AA` (`brand.accentDark`) centrado con el SVG oficial `assets/branding/punto30-logo-horizontal.svg`.
+   - `OnboardingScreen` usa `PageView` deslizable; `ClaimMemberScreen` usa 6 casillas individuales táctiles para el `claim_pin`.
 
 ## Convenciones
 
@@ -249,7 +245,7 @@ Toda nueva pantalla, modal o componente en la app **debe mantener el estándar v
 - Branding: `context.brand` da `brand.accent/surface/cardBorder/...` —
   no hardcodear colores.
 - **Contraste en colores de marca de aliados (`ad.brandColor` / `brand.allyAccent`)**:
-  Un anunciante puede elegir tonos oscuros o terrosos (ej. café, verde olivo, azul marino). **Nunca pintar textos ni íconos directamente con `allyColor` sobre fondos oscuros** porque se pierden: usar siempre **`Colors.white`** (o `brand.readableOn(allyColor)` sobre rellenos sólidos) para íconos y textos, y reservar el `allyColor` para **rellenos de píldoras/botones (`Color.alphaBlend`), bordes iluminados, sombras y halos ambientales**.
+  Usar siempre `brand.readableOn(allyColor)` sobre rellenos sólidos, manteniendo tarjetas con `brand.surface` y `brand.cardBorder` (sin bordes de acento ni sombras).
 - Locale México (`es-MX`), fechas de ocurrencia en `YYYY-MM-DD` (la
   misma llave que el server calcula en `America/Mexico_City`).
 

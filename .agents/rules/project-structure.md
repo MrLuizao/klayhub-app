@@ -1,9 +1,9 @@
-# Estructura del Proyecto — RIR-HUB App (Flutter)
+# Estructura del Proyecto — Punto 30 App (Flutter)
 
 ## Distribución de Directorios
 
 ```
-rirhub-app/
+klayhub-app/
 ├── lib/
 │   ├── core/                   # Núcleo y utilidades compartidas
 │   │   ├── config/             # app_config.dart (apiBaseUrl, demo mode)
